@@ -27,6 +27,7 @@ one-line ask.
 ## Loop
 
 - [ ] `ssi:deadline-watch-arm` — arm the daily 07:00 deadline watch once the private profile exists; it is read-only and must stay read-only | sources: bots/ssi/loops/deadline-watch.md
+- [ ] `ai-daw:engine-watch-arm` — arm `engine-watch` at `0 9 1 * *` (monthly, 1st at 09:00): Riff's eval harness now exists and passed its manual run on 2026-11-28 (`bots/ai-daw/eval/harness.py`, frozen 6-prompt set, byte-identical repeat, negative controls), so the loop half is done. Two halves stay the owner's: the `cronjob_manage` arm plus the `spec` → `live` row, and the first eval of a *real* engine, which cannot run until the GPU host question (`ai-daw:second-engine`, ai-daw's own `[BOTS]` row) is answered — a `dryrun` score is not evidence about a model, and the harness says so in its own output | sources: bots/ai-daw/eval/README.md, bots/ai-daw/loops/engine-watch.md, bots/ai-daw/.system/last-eval.json
 - [ ] `turbofit:artifact-audit-arm` — arm `artifact-audit` at `0 7 * * 1` (Monday 07:00) now that the 2026-11-27 manual run passed the `bot-promote` gate end-to-end; read-only Hugging Face revision check, writes `bots/turbofit/.system/last-audit.md`, stops on HTTP 429 rather than burning the day's budget. Arming plus the `spec` → `live` row and `seeding` → `live` frontmatter are the owner's edits, not this loop's | sources: bots/turbofit/loops/artifact-audit.md, bots/turbofit/.system/last-audit.md, bots/bot-wiki/skills/bot-promote/SKILL.md
 
 ## Context

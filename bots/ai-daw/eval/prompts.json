@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "frozen": "2026-11-28",
+  "note": "The 6-prompt fixed eval named by bots/ai-daw/loops/engine-watch.md. Frozen: change this file only with a version bump, because scores are only comparable across runs of the same prompt set.",
+  "prompts": [
+    {
+      "id": "drums-groove",
+      "instrument": "drums",
+      "duration_s": 60,
+      "prompt": "straight 4/4 drum groove at 120 BPM, dry close-miked kit, steady hats, no fills, no crash"
+    },
+    {
+      "id": "bass-walk",
+      "instrument": "bass",
+      "duration_s": 60,
+      "prompt": "walking upright bass line in A minor, round woody tone, quarter notes, no distortion"
+    },
+    {
+      "id": "harmony-bed",
+      "instrument": "harmony",
+      "duration_s": 60,
+      "prompt": "warm Rhodes chord bed in A minor, four-bar loop, gentle movement, no lead melody"
+    },
+    {
+      "id": "lead-hook",
+      "instrument": "lead",
+      "duration_s": 60,
+      "prompt": "bright synth lead with a memorable four-note hook, call-and-response phrasing, sits above a mix"
+    },
+    {
+      "id": "vocal-intimate",
+      "instrument": "vocals",
+      "duration_s": 30,
+      "prompt": "intimate spoken-word vocal, close room mic, no reverb, natural breaths"
+    },
+    {
+      "id": "full-mix-lofi",
+      "instrument": "lead",
+      "duration_s": 120,
+      "prompt": "two-minute lo-fi hip-hop bed at 84 BPM with vinyl noise, soft kick, dusty piano, no vocals"
+    }
+  ]
+}
