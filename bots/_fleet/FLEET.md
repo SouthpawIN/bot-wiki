@@ -1,7 +1,7 @@
 ---
 type: index
 title: Fleet
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [fleet, index]
 ---
 
@@ -12,7 +12,7 @@ they all run on. Status legend: `live` (running now), `seeding` (skills written,
 loops not yet armed), `blocked` (needs a human decision), `paused` (archived —
 kept, not deleted).
 
-Verified against every `bots/*/BOT.md` on 2026-11-28; status and live-loop count
+Verified against every `bots/*/BOT.md` on 2026-11-29; status and live-loop count
 are read from each BOT.md's frontmatter and its own Loops table, and
 **Blocked on** compresses that bot's `## Needs from the operator`, never invents
 one. Ten rows against ten BOT.md files, all ten agree: 2 `live` at 1 loop each,
@@ -26,33 +26,35 @@ Bookkeeping, counted not estimated:
   both with this wiki as workdir and both reporting `last_status: ok`. Four jobs
   exist in the `default` profile; a loop whose BOT.md says `live` with no job
   behind it is an index bug.
-- **41 skills on disk, 37 declared** — `ai-daw/stem-separation`,
-  `anser/faq-distill`, `turbofit/benchmark-rung` and `turbofit/peer-discovery`
-  are reachable by path but not by their owner's published skill list, because
-  only the owner edits its BOT.md. The validator counts them rather than
-  hiding them.
-- **29 open `[ ]` queue rows** across eleven queue files, in five classes:
-  **12 operator-gated** (`ssi:private-profile` and Beacon's own row, Mesh's
-  `surface-attach`, Binder's `amazon-path` and `ev-discovery`, Folio's client
-  facts, Anser's channels and X credentials, TurboSouth's Darwin decision, Riff's
-  GPU host, Cutroom's OBS output path, and the operator-deferred
-  `youtube:long-session-parts`); **8 arming rows** (`roster-sync`, `sale-watch`,
-  `weekly-cut`, `metrics-sweep`, `ssi:deadline-watch`, plus the three fleet
-  pointers `ssi:deadline-watch-arm`, `turbofit:artifact-audit-arm` and
-  `ai-daw:engine-watch-arm` — this loop arms none of them); **4 skill-gated**,
-  each waiting on an artifact that does not exist yet
-  (a first playable cup, a first denial, a first render, a first live
-  application); **3 bot-owned repo edits** (`turbofit:pin-drift`,
-  `release-gate`'s tag hook, `ai-daw:second-engine`); **2 owner BOT.md edits**
-  (`skills-declare-orphans`, `kart-racer:needs-decision`).
+- **41 skills on disk** (`bots/*/skills/*/SKILL.md`): 35 named in their owner's
+  Skills table, 2 fleet skills under `bots/_fleet/skills` (`sovthpaw-voice`,
+  `wifi-scanner-control`), and 4 reachable by path but named in no published
+  skill list — `ai-daw/stem-separation`, `anser/faq-distill`,
+  `turbofit/benchmark-rung`, `turbofit/peer-discovery` — because only the owner
+  edits its BOT.md. The validator counts them rather than hiding them.
+- **30 open `[ ]` queue rows** across eleven queue files (ten bots + fleet), in
+  four classes: **14 operator-gated** (a credential, device, order, price
+  assumption or decision — `ssi:private-profile`, `hermes:surface-attach`,
+  `pocketshop:amazon-path`, `ev-discovery`, `sale-watch`, `anser:corpus-refresh`,
+  `anser` channels, `resume` client facts, `metrics-sweep`'s approval,
+  `ssi`'s document row, the Darwin decision, `youtube:nightly-ingest`, and the
+  operator-deferred `youtube:long-session-parts`); **6 waiting on a first
+  artifact that does not exist** (a playable cup, a first denial, a first render
+  ×2, a first deadline row, a first live application); **6 owner edits inside
+  another bot's lane** (`turbofit:pin-drift`, `release-gate`'s tag hook,
+  `ai-daw:second-engine`, `kart-racer:needs-decision`, `skills-declare-orphans`,
+  `hermes:needs-vs-record`); **4 arming rows** (`roster-sync-arm`,
+  `ssi:deadline-watch-arm`, `ai-daw:engine-watch-arm`,
+  `turbofit:artifact-audit-arm`). This loop arms nothing, spends nothing, and
+  sends nothing external.
 - **Gates green at this commit:** `verify_bots.py` 10 bots / 41 skills / 14
-  loops / 0 problems, `senter_agent . --json` parses, `pytest` 225 passed with 5
-  skipped, privacy gate PASS.
+  loops / 0 problems, `senter_agent . --json` parses, `pytest` green, privacy
+  gate PASS. The bot-wiki log line carries the exact pass/skip counts.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
 | [[bots/bot-wiki/BOT\|bot-wiki]] | Klerik | the method itself | live | 1 | approve arming turbofit's `artifact-audit` at Monday 07:00 — the last step before TurboSouth can be `live` |
-| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | device sign-in; phone OS; whether the MacBook keeps a local TurboFit node role |
+| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | device sign-in; phone OS; whether the MacBook keeps a local TurboFit node role — its own record now answers the last two, see drift |
 | [[bots/turbofit/BOT\|turbofit]] | TurboSouth | TurboFit local inference + fit matrix | seeding | 0 | Darwin 125.3 GiB download decision; Arete on the unified ladder; an 8 GB card for the smoke test |
 | [[bots/pocketshop/BOT\|pocketshop]] | Binder | MTG card flipping | seeding | 0 | printer IP; eBay token; fee + restock limits |
 | [[bots/youtube/BOT\|youtube]] | Cutroom | Discord rants → YouTube | seeding | 0 | OBS output path; a 30-minute sample; channel identity |
@@ -67,23 +69,42 @@ Bookkeeping, counted not estimated:
 | Bot | Working artifact | Proof |
 |---|---|---|
 | bot-wiki | `scripts/verify_bots.py`, `tools/publish_skills.py`, `fleet-reconcile` cron; `bot-archive` for the lifecycle's other end | 10 bot loaders + the shared `sovthpaw-voice` and `wifi-scanner-control` skills; `bot-reconcile`, `bot-authoring`, `bot-promote`, `bot-archive` all written |
-| hermes | tailnet serve of the web app + 9 bot profiles | https://hermes-vps.tail6ff78b.ts.net:8443/ → 302 to Nous OAuth; `mesh-health` armed 06:30; `hermes profile list` shows all ten |
+| hermes | the web app and the TurboFit gateway served from the **authority** `omarchy` (443 → `127.0.0.1:9119`, 9443 → `8091`, 9444 → `9127`); `macbook-pro` federated as a TurboFit node; 9 bot profiles | `devices/_mesh.md` rewritten 2026-11-29 — `/api/status` version 0.23.5, gateway running, overall ok; `:8091/v1/models` on omarchy lists the MacBook's `cyber-tiel-coder-35b-a3b` as a remote peer and a real completion returned `FEDERATION OK`; `mesh-health` armed 06:30 |
 | turbofit | 62 catalog variants + recipes + manifest + matrix; `release-gate` specs campaign coverage; `artifact-audit` run by hand 2026-11-27 | [PR #51](https://github.com/SouthpawIN/turbofit/pull/51), 936 tests pass; the 1,165-cell campaign is the evidence ledger for every `measured` rung; the audit checked all 30 catalog sources against HF HEAD (5 pins behind, 3 re-uploads, 5 new files) into `bots/turbofit/.system/last-audit.md` |
 | pocketshop | `restock_math.py` + `trading_gate.py` decision math; `savings-markets` skill | 35 tests in `bots/pocketshop/tests/`; [PR #2](https://github.com/SouthpawIN/pocket-shop/pull/2) for the original EV path |
 | youtube | `scripts/cutroom.py` render + package | 27 tests on synthetic media |
 | ai-daw | `plugin/` — six `daw_*` tools, adapters (acestep / replicate / dryrun), renderer; `eval/` — the frozen 6-prompt eval harness `engine-watch` runs | 35 tests (28 plugin + 7 eval), real audio via ffmpeg, no weights; the harness run rendered 6/6 on `dryrun` and repeated byte-identically — `bots/ai-daw/.system/last-eval.json`, verdict `unscored - human listen required` until a human scores it |
 | anser | `scripts/corpus.py` fetch/cache/cite/refuse | 12 tests, import mode needs no credentials; `faq-distill` skill written 2026-11-11 |
-| kart-racer | Unity project at [SouthpawIN/nrcu-kart](https://github.com/SouthpawIN/nrcu-kart): 7 C# scripts + 35-character roster; `.system/roster.md` — the source audit, one entry per canonical NRCU character, 71 `[[UNSOURCED]]` markers, 12 needs-decision items | 9 roster tests; `tools/check_project.py` ok; **not yet compiled** — needs a Unity editor |
+| kart-racer | Unity project at [SouthpawIN/nous-racers](https://github.com/SouthpawIN/nous-racers) (renamed from `nrcu-kart`): 7 C# scripts + 35-character roster; `.system/roster.md` — the source audit, 71 `[[UNSOURCED]]` markers, 12 needs-decision items; `roster-sync` run by hand 2026-11-29 | 9 roster tests; `tools/check_project.py` ok; `bots/kart-racer/.system/last-roster-sync.md` — 38 upstream profiles vs 35 entries, byte-identical repeat, errors on a bogus repo; **not yet compiled** — needs a Unity editor |
 | ssi | `scripts/casefile.py` intake/deadlines/review/fill | 9 tests on synthetic AcroForm PDFs |
 | resume | `scripts/resume.py` parse/lint/ledger/keywords/render | 13 tests on synthetic résumés; a real master linted to 0 errors and rendered to .docx, read back |
 
 ## Known drift
 
-- **`ssi` is 21 days `blocked`** (seeded 2026-11-07) with no human reply, so the
+- **`ssi` is 22 days `blocked`** (seeded 2026-11-07) with no human reply, so the
   14-day demote-to-`paused` rule is overdue. The row is Beacon's BOT.md, which
   only its owner edits, so the demotion stays a one-line owner edit;
   `bot-archive` carries the exact four lines it touches and the unpause ask, so
-  the pause and the ask cannot drift apart.
+  the pause and the ask cannot drift apart. Said once, not nightly.
+- **`hermes` moved its authority and not its Needs.** Since 2026-11-29 the
+  record says `omarchy` is the authority (`https://omarchy.tail6ff78b.ts.net/`,
+  gateway `:9443` → 8091, `hermes-vps` retired and offline), yet the BOT.md
+  `## Needs from the operator` still asks which devices are on the tailnet, which
+  phone OS, and whether the MacBook keeps a local TurboFit node role — all three
+  answered in `devices/_mesh.md` (the MacBook *is* a node, serving on
+  `100.81.37.77:8091`; the phone is `pixel-fold`/GrapheneOS, installed but not
+  signed in). Filed as `hermes:needs-vs-record`; owner edit. The 19-day
+  `443 → 127.0.0.1:8788` finding is now **moot, not fixed** — the box it was
+  recorded on is retired.
+- **`kart-racer` index truth is behind its repos.** The game repo was renamed
+  `SouthpawIN/nrcu-kart` → `SouthpawIN/nous-racers` while its BOT.md `repos:`
+  frontmatter still says `nrcu-kart`, and its Needs still asks for a Unity
+  version that `ProjectSettings/ProjectVersion.txt` already fixes at
+  `6000.0.32f1`. The roster is stale in one visible place (`turbo-fit` display
+  still `Turbo Fit / Sovthpaw`; upstream made **Sovthpaw** primary on
+  2026-11-17) and **0 of 35 portrait files exist in the repo**, so a build
+  renders 35 missing avatars and the loop's art half has nothing to refresh.
+  Owner edits, staged in `bots/kart-racer/.system/last-roster-sync.md`.
 - **Undeclared skills** (`ai-daw/stem-separation`, `anser/faq-distill`,
   `turbofit/benchmark-rung`, `turbofit/peer-discovery`): the procedure exists and
   is unreachable from the bot that owns it. One line per owner fixes it —
@@ -111,12 +132,6 @@ Bookkeeping, counted not estimated:
   to seller identity and tokens, `hermes` to device names, `resume` to the
   client's whole history. A bot that hardcodes such a value in a tracked file is
   drifted, whatever its tests say.
-- **`hermes`**: the 443 serve proxy points at `127.0.0.1:8788` (nothing
-  listening), not the documented `8091` — day 19 as of 2026-11-28, while the
-  gateway on 8091 is healthy. `:9119` answers on the container IP as well as
-  loopback (platform-managed bind). Control-plane map sync has gone stale twice
-  (11-13, 11-26→27) with the node listing itself `offline` while peers still
-  reach it. Recorded, unfixed — both need an operator decision, not glue.
 - **`pocketshop` ↔ `ssi` flatbed arbitration** is one table in
   `bots/_fleet/skills/wifi-scanner-control` (07:00–19:00 cards, 19:00–07:00
   documents, `deadline-watch` outranks both), published to
@@ -125,13 +140,16 @@ Bookkeeping, counted not estimated:
 ## Cross-bot dependencies
 
 - `hermes` (Mesh) must land before `anser` and `ssi` are pleasant: both want to
-  be reachable from the phone.
+  be reachable from the phone. That is now one device — `pixel-fold` signing in.
 - `pocketshop` and `ssi` share one physical asset: the Wi-Fi printer/scanner.
   `pocketshop` gets it for card flatbeds, `ssi` for documents. Neither may
   reconfigure it without telling the other (queue item in both). The runtime
   contract between them is `bots/_fleet/skills/wifi-scanner-control`.
 - `turbofit` computes the local hardware budget that `ai-daw` and `youtube` want
   for local inference. TurboSouth publishes the matrix; the other two read it.
+  `omarchy` (2× RTX 3090) and `macbook-pro` are both serving now, which answers
+  Riff's "where does the GPU live" in practice — the row still wants it written
+  down.
 
 ## Standing rules
 
