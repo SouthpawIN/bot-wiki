@@ -1,8 +1,8 @@
 ---
 type: mesh
 title: The mesh
-updated: 2026-11-08
-authority: hermes-vps
+updated: 2026-11-29
+authority: omarchy
 tags: [hermes, tailscale, mesh, devices]
 ---
 
@@ -15,91 +15,70 @@ wired, verified, and how to re-verify it.
 
 | Field | Value |
 |---|---|
-| Authority host | `hermes-vps` (100.110.215.46), tailnet `tail6ff78b.ts.net` |
-| Web app (dashboard) | **https://hermes-vps.tail6ff78b.ts.net:8443/** |
-| Local dashboard port | 9119 (platform-managed; loopback) |
-| Auth | Nous OAuth (`/auth/login?provider=nous`) — the tailnet is transport, not auth |
-| OAuth callback origin | `https://substantial-manchester-6941.agents.nousresearch.com` (from `HERMES_DASHBOARD_PUBLIC_URL`, platform-set). A sign-in started on the ts.net name returns here, so the ts.net origin never receives the session cookie — open question: change the public URL or make the platform URL the documented device entry point. |
-| TurboFit gateway | https://hermes-vps.tail6ff78b.ts.net/ → 127.0.0.1:8091 (pre-existing) |
-| Verified | 2026-11-08 — HTTP/2 302 → `/auth/login?provider=nous`, `server: uvicorn` |
+| Authority host | `omarchy` (100.68.42.68), tailnet `tail6ff78b.ts.net` |
+| Web app (dashboard) | **https://omarchy.tail6ff78b.ts.net/** — tailscale serve 443 → 127.0.0.1:9119 |
+| Gateway API | https://omarchy.tail6ff78b.ts.net:9443/ → 127.0.0.1:8091 |
+| TurboFit gateway | `omarchy` 0.0.0.0:8091, tailnet-exposed via serve 9443; peers federated (see below) |
+| Auth | Nous OAuth (`/auth/login?provider=nous`), `basic` kept as fallback — `auth_providers: ["basic","nous"]`, flows `cookie` + `native_pkce` |
+| Verified | 2026-11-29 — `/api/status` → version 0.23.5, gateway_running true, overall ok; `tailscale serve status` lists 443→9119, 9443→8091, 9444→9127 |
 
-## Serve configuration
-
-```bash
-tailscale serve --bg --https=8443 9119     # dashboard, root path, own port
-tailscale serve status                     # both proxies listed
-```
-
-The dashboard is served on its **own HTTPS port** rather than a subpath, because
-the app expects to live at `/`. Port 443 was already proxying the TurboFit
-gateway, so 8443 keeps both alive.
+`hermes-vps` (100.110.215.46) was the previous authority. It is **offline** and no longer
+referenced by any device; the authority moved to `omarchy` because that is the always-on box
+with the GPUs. Do not point devices at the vps.
 
 ## Devices on the tailnet
 
-| Device | Tailscale IP | OS | Seen | Role |
+| Device | Tailscale IP | OS | Role | State |
 |---|---|---|---|---|
-| hermes-vps | 100.110.215.46 | linux | online | **authority** |
-| omarchy | 100.68.42.68 | linux | online | client + local TurboFit node |
-| android-s10 | 100.93.96.90 | android | online | client (browser / add-to-home-screen) |
-| macbook-pro | 100.81.37.77 | macOS | offline (5 m ago) | client + local TurboFit node |
-| surface-duo-2 | 100.79.15.54 | android | offline (4 d) | client |
+| omarchy | 100.68.42.68 | linux (Xeon E5-2620 v4, 377 GB RAM, 2× RTX 3090 24 GB, 17 TB) | **authority** + TurboFit node (inkling-2-mini-sq-15 :8083, qwen3.8-flash-next) | online |
+| macbook-pro | 100.81.37.77 | macOS (M1 Pro, 32 GB) | client + TurboFit node (Cyber-Tiel-Coder-35B-A3B Q4_K_XL on :11606) | online, serving on 100.81.37.77:8091 |
+| pixel-fold | (pending) | android (GrapheneOS, Google profile) | client — Hermes mobile app + Tailscale installed 2026-11-29 | **not signed in** |
+| android-s10 | 100.93.96.90 | android | client | offline, 19 d |
+| surface-duo-2 | 100.79.15.54 | android | client | offline, 11 d |
+| hermes-vps | 100.110.215.46 | linux (userspace tailscaled) | retired authority | offline |
 
-## Bot profiles
+## TurboFit federation (verified 2026-11-29)
 
-Nine profiles exist on the authority, one per bot, each with its `SOUL.md` rendered
-from its `BOT.md` and its `bot-<slug>` skill installed.
+Each node runs the same gateway; peers are declared with `TURBOFIT_PEERS` (host:port,
+comma-separated) or discovered via `turbofit_runtime.tailnet.discover_turbofit_peers()`.
 
-| Wiki bot | Profile name | Callsign |
+- omarchy `~/.config/turbofit/controller.env`: `TURBOFIT_PEERS=100.81.37.77:8091`
+- macbook gateway started with `TURBOFIT_GATEWAY_HOST=100.81.37.77` and
+  `TURBOFIT_PYTHON=~/turbofit/.venv/bin/python` (system python3 is 3.9 — the gateway needs 3.10+)
+- `GET :8091/v1/models` on omarchy lists `100.81.37.77/cyber-tiel-coder-35b-a3b` (source: remote,
+  role: main) next to the local `inkling-2-mini-sq-15` and `qwen3.8-flash-next-iq2_xs`
+- Real completion through the remote model, run from omarchy:
+  `model: cyber-tiel-coder-35b-a3b` → content `FEDERATION OK`
+
+## Profile topology (current gap)
+
+| Host | Profiles | Served by |
 |---|---|---|
-| bot-wiki | `bot-wiki` | Klerik |
-| youtube | `youtube` | Cutroom |
-| pocketshop | `pocketshop` | Binder |
-| turbofit | `turbofit` | TurboSouth |
-| kart-racer | `kart-racer` | Apex |
-| ai-daw | `ai-daw` | Riff |
-| anser | `anser` | Anser |
-| **hermes** | **`mesh`** | Mesh |
-| ssi | `ssi` | Beacon |
+| omarchy | `default` only | systemd `hermes-gateway.service` |
+| macbook | `default` + 13 bots (anser, klerik, paladin, looker, senter, teknium, weaver, …) | one launchd gateway multiplexing all of them |
 
-`hermes` is reserved by Hermes itself, so the profile is named `mesh`; the wiki
-slug stays `hermes`.
-
-```bash
-hermes profile list              # ten profiles: default + the nine bots
-hermes -p youtube chat           # opens the same agent the wiki describes
-python tools/publish_profiles.py . ~/.hermes   # re-render after any BOT.md edit
-```
+The one-gateway-per-host model is already satisfied on both hosts (`hermes gateway migrate
+--multiplex --dry-run` reports "already multiplexing" / "only one profile"). **What is not yet
+done:** the 13 bot profiles still live on the MacBook. One box means moving them to `omarchy`
+and leaving the MacBook as a thin client — sessions were wiped 2026-11-29 (backups under
+`~/hermes-backups/`), so there is nothing left to migrate but config/skills/memory.
 
 ## Onboarding a device
 
 1. Confirm it is on the tailnet: `tailscale status` shows it, and it resolves
-   `hermes-vps.tail6ff78b.ts.net`.
-2. Open **https://hermes-vps.tail6ff78b.ts.net:8443/** and sign in with the Nous
-   account. Send one message.
-3. Desktop app: point it at the remote backend URL instead of starting a local
-   agent. `hermes -p <bot> chat` must show the same sessions as the web app.
-4. Phone: open the URL, then Add to Home Screen for an app-like surface. Do not
-   let the phone create a local profile — that forks memory.
-5. Verify sameness three ways: a message sent on the device appears in the
-   authority's sessions; a skill created on desktop is listed on the phone; one
-   bot's chat history matches on both.
+   `omarchy.tail6ff78b.ts.net`.
+2. Open **https://omarchy.tail6ff78b.ts.net/** and sign in with the Nous account. Send one message.
+3. Desktop app: point the connection at `omarchy` (`connections.json` `primary`/`lastUsed`), never
+   start a local agent against a copied home.
+4. Phone (Hermes mobile app, self-hosted): `Direct` → `https://omarchy.tail6ff78b.ts.net` →
+   sign-in method `Browser` (the app opens the dashboard's own sign-in page and captures the token).
+5. Verify sameness three ways: a message sent on the device appears in the authority's sessions; a
+   skill created on desktop is listed on the phone; one bot's chat history matches on both.
 6. Record the device in this file with the date verified.
 
-## Container limitation (this authority)
+## Phone gotcha (GrapheneOS, 2026-11-29)
 
-`hermes-vps` runs tailscaled in **userspace mode** (no TUN, no root). Consequences:
-
-- MagicDNS is not installed system-wide, so `curl https://…ts.net` from inside the
-  container fails. Verify through the SOCKS proxy instead:
-  `curl -sI --proxy socks5h://localhost:1055 https://hermes-vps.tail6ff78b.ts.net:8443/`
-- `tailscale ssh` and direct 100.x connections are unreliable from here. Real
-  devices (omarchy, MacBook, phone) have proper TUN and reach the URL directly.
-- If the container restarts, tailscaled must be started again:
-  `/opt/data/bin/tailscaled --tun=userspace-networking --state=/opt/data/state/tailscale/tailscaled.state --socket=/opt/data/state/tailscale/tailscaled.sock --socks5-server=localhost:1055 &`
-  then `tailscale serve --bg --https=8443 9119`. Serve config persists in state.
-
-## What is NOT done
-
-- The MacBook, Surface Duo 2, and phone have not **signed in** to the instance yet.
-  The profiles exist here; each device needs one login at
-  https://hermes-vps.tail6ff78b.ts.net:8443/ to see them in Bot Mode.
+Tailscale's VpnService, once its consent dialog is accepted but before login completes, can leave
+apps without working DNS while `adb shell` still resolves fine (shell bypasses the VPN). Force-stop
+`com.tailscale.ipn` before using a browser for the login, and treat "browser cannot resolve but ping
+works" as the VPN half-state, not a broken network.
