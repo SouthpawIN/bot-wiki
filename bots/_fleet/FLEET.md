@@ -24,8 +24,9 @@ Bookkeeping, counted not estimated:
   orphaned. Both `live` loops are backed by enabled cron jobs, not just declared
   state: `fleet-reconcile` at `0 6 * * *` and `mesh-health` at `30 6 * * *`,
   both with this wiki as workdir and both reporting `last_status: ok`. Four jobs
-  exist in the `default` profile; a loop whose BOT.md says `live` with no job
-  behind it is an index bug.
+  exist in the `default` profile: those two loops plus `turbofit-gateway-watchdog`
+  (every 10m) and `model-archive-watch` (every 30m), which are not bot loops. A
+  loop whose BOT.md says `live` with no job behind it is an index bug.
 - **41 skills on disk** (`bots/*/skills/*/SKILL.md`): 35 named in their owner's
   Skills table, 2 fleet skills under `bots/_fleet/skills` (`sovthpaw-voice`,
   `wifi-scanner-control`), and 4 reachable by path but named in no published
