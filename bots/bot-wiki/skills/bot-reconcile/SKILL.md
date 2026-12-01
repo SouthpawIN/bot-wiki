@@ -120,6 +120,18 @@ second run byte-identical (compare sha256), and a deliberately broken input that
 reports an error rather than a clean result. A check that still prints "nothing
 changed" after its own requests failed has not passed.
 
+## Pitfall — check the input schema before writing a gate
+
+A loop whose rules key on a field the data does not carry is not buildable, and a
+gate that implements only the rules it *can* check prints a green line that proves
+nothing. `turbofit/release-gate` is the case: rules 2–3 read a `measured` label or
+a numeric tok/s `note` per rung, and `references/fit-lists.json` carries neither
+while 0/1165 campaign cells are checked — so the honest move is to price the work
+half, name the prerequisite that belongs to the owner, and leave the row `[ ]`
+with that reason in the log, not to ship a counting-only checker and mark it done.
+Same test as the queue-row rule above: read what the artifact must *assert*, not
+what is easy to count.
+
 ## Pitfall — Hugging Face `/tree` is not recursive
 
 `/api/models/<repo>/tree/main` lists the root only, so a repo whose quants sit in
