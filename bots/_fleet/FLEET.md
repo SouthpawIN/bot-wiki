@@ -1,7 +1,7 @@
 ---
 type: index
 title: Fleet
-updated: 2026-11-29
+updated: 2026-12-01
 tags: [fleet, index]
 ---
 
@@ -12,11 +12,11 @@ they all run on. Status legend: `live` (running now), `seeding` (skills written,
 loops not yet armed), `blocked` (needs a human decision), `paused` (archived —
 kept, not deleted).
 
-Verified against every `bots/*/BOT.md` on 2026-11-29; status and live-loop count
+Verified against every `bots/*/BOT.md` on 2026-12-01; status and live-loop count
 are read from each BOT.md's frontmatter and its own Loops table, and
 **Blocked on** compresses that bot's `## Needs from the operator`, never invents
-one. Ten rows against ten BOT.md files, all ten agree: 2 `live` at 1 loop each,
-7 `seeding` at 0, `ssi` `blocked` at 0.
+one. Ten rows against ten BOT.md files, all ten agree, no row moved since
+2026-11-29: 2 `live` at 1 loop each, 7 `seeding` at 0, `ssi` `blocked` at 0.
 
 Bookkeeping, counted not estimated:
 
@@ -82,7 +82,7 @@ Bookkeeping, counted not estimated:
 
 ## Known drift
 
-- **`ssi` is 22 days `blocked`** (seeded 2026-11-07) with no human reply, so the
+- **`ssi` is 24 days `blocked`** (seeded 2026-11-07) with no human reply, so the
   14-day demote-to-`paused` rule is overdue. The row is Beacon's BOT.md, which
   only its owner edits, so the demotion stays a one-line owner edit;
   `bot-archive` carries the exact four lines it touches and the unpause ask, so
