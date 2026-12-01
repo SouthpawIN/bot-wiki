@@ -1,7 +1,7 @@
 ---
 type: mesh
 title: The mesh
-updated: 2026-11-29
+updated: 2026-12-01
 authority: omarchy
 tags: [hermes, tailscale, mesh, devices]
 ---
@@ -31,8 +31,8 @@ with the GPUs. Do not point devices at the vps.
 | Device | Tailscale IP | OS | Role | State |
 |---|---|---|---|---|
 | omarchy | 100.68.42.68 | linux (Xeon E5-2620 v4, 377 GB RAM, 2× RTX 3090 24 GB, 17 TB) | **authority** + TurboFit node (inkling-2-mini-sq-15 :8083, qwen3.8-flash-next) | online |
-| macbook-pro | 100.81.37.77 | macOS (M1 Pro, 32 GB) | client + TurboFit node (Cyber-Tiel-Coder-35B-A3B Q4_K_XL on :11606) | online, serving on 100.81.37.77:8091 |
-| pixel-fold | (pending) | android (GrapheneOS, Google profile) | client — Hermes mobile app + Tailscale installed 2026-11-29 | **not signed in** |
+| macbook-pro | 100.81.37.77 | macOS (M1 Pro, 32 GB) | client + TurboFit node (Cyber-Tiel-Coder-35B-A3B Q4_K_XL on :11606) | **back online 2026-12-01** (active, direct 192.168.1.143:41641; pong 4 ms from omarchy) — but its gateway on `:8091` accepts no connections (health-probed 000 from omarchy and from the vps), so the federated model omarchy advertises is dead weight until it is restarted |
+| pixel-fold | 100.112.244.67 | android (GrapheneOS, Google profile) | client — Hermes mobile app + Tailscale installed 2026-11-29 | **signed in 2026-12-01** — on the tailnet and active (direct 192.168.1.230:33596, tx 153 M / rx 13 M); dashboard sign-in on the device not yet verified |
 | android-s10 | 100.93.96.90 | android | client | offline, 19 d |
 | surface-duo-2 | 100.79.15.54 | android | client | offline, 11 d |
 | hermes-vps | 100.110.215.46 | linux (userspace tailscaled) | retired authority | offline |
