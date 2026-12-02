@@ -1,7 +1,7 @@
 ---
 type: mesh
 title: The mesh
-updated: 2026-12-01
+updated: 2026-12-02
 authority: omarchy
 tags: [hermes, tailscale, mesh, devices]
 ---
@@ -19,8 +19,8 @@ wired, verified, and how to re-verify it.
 | Web app (dashboard) | **https://omarchy.tail6ff78b.ts.net/** — tailscale serve 443 → 127.0.0.1:9119 |
 | Gateway API | https://omarchy.tail6ff78b.ts.net:9443/ → 127.0.0.1:8091 |
 | TurboFit gateway | `omarchy` 0.0.0.0:8091, tailnet-exposed via serve 9443; peers federated (see below) |
-| Auth | Nous OAuth (`/auth/login?provider=nous`), `basic` kept as fallback — `auth_providers: ["basic","nous"]`, flows `cookie` + `native_pkce` |
-| Verified | 2026-11-29 — `/api/status` → version 0.23.5, gateway_running true, overall ok; `tailscale serve status` lists 443→9119, 9443→8091, 9444→9127 |
+| Auth | Nous OAuth (`/auth/login?provider=nous`), flows `cookie` + `native_pkce`. `basic` was the recorded fallback (`auth_providers: ["basic","nous"]`) but since the 0.23.6 upgrade `/api/status` reports `auth_providers: ["nous"]` only and `/login` shows just the Nous button — `HERMES_DASHBOARD_BASIC_AUTH_SECRET` is still set in `.env`, so the fallback exists but is not offered. Observed 2026-12-02 |
+| Verified | 2026-12-02 — `/api/status` → version 0.23.6, gateway_running true, overall ok; OAuth authorize redirect carries `redirect_uri=https://omarchy.tail6ff78b.ts.net/auth/callback` (tailnet origin, unlike the vps); `:8091/v1/models` 200; disk 55% used / 7.5 TB free. Serve config last read 2026-12-01: 443→9119, 9443→8091, 9444→9127 |
 
 `hermes-vps` (100.110.215.46) was the previous authority. It is **offline** and no longer
 referenced by any device; the authority moved to `omarchy` because that is the always-on box
