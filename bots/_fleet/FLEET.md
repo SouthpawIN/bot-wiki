@@ -1,7 +1,7 @@
 ---
 type: index
 title: Fleet
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [fleet, index]
 ---
 
@@ -12,7 +12,7 @@ they all run on. Status legend: `live` (running now), `seeding` (skills written,
 loops not yet armed), `blocked` (needs a human decision), `paused` (archived —
 kept, not deleted).
 
-Verified against every `bots/*/BOT.md` on 2026-12-01; status and live-loop count
+Verified against every `bots/*/BOT.md` on 2026-12-02; status and live-loop count
 are read from each BOT.md's frontmatter and its own Loops table, and
 **Blocked on** compresses that bot's `## Needs from the operator`, never invents
 one. Ten rows against ten BOT.md files, all ten agree, no row moved since
@@ -55,7 +55,7 @@ Bookkeeping, counted not estimated:
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
 | [[bots/bot-wiki/BOT\|bot-wiki]] | Klerik | the method itself | live | 1 | approve arming turbofit's `artifact-audit` at Monday 07:00 — the last step before TurboSouth can be `live` |
-| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its own `## Needs` rewrite — the record now answers all three asks (phone `pixel-fold` on GrapheneOS, **signed in 2026-12-01**; MacBook keeps its node role); the live faults are device-side: the MacBook's `:8091` gateway accepts no connections, phone dashboard sign-in unverified — see drift |
+| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its own `## Needs` rewrite — the record now answers all three asks (phone `pixel-fold` on GrapheneOS, **signed in 2026-12-01**; MacBook keeps its node role); the live faults are device-side: the MacBook's `:8091` gateway still accepts no connections (day 2 on 2026-12-02), phone dashboard sign-in unverified — see drift |
 | [[bots/turbofit/BOT\|turbofit]] | TurboSouth | TurboFit local inference + fit matrix | seeding | 0 | Darwin 125.3 GiB download decision; Arete on the unified ladder; an 8 GB card for the smoke test |
 | [[bots/pocketshop/BOT\|pocketshop]] | Binder | MTG card flipping | seeding | 0 | printer IP; eBay token; fee + restock limits |
 | [[bots/youtube/BOT\|youtube]] | Cutroom | Discord rants → YouTube | seeding | 0 | OBS output path; a 30-minute sample; channel identity |
@@ -70,7 +70,7 @@ Bookkeeping, counted not estimated:
 | Bot | Working artifact | Proof |
 |---|---|---|
 | bot-wiki | `scripts/verify_bots.py`, `tools/publish_skills.py`, `fleet-reconcile` cron; `bot-archive` for the lifecycle's other end | 10 bot loaders + the shared `sovthpaw-voice` and `wifi-scanner-control` skills; `bot-reconcile`, `bot-authoring`, `bot-promote`, `bot-archive` all written |
-| hermes | the web app and the TurboFit gateway served from the **authority** `omarchy` (443 → `127.0.0.1:9119`, 9443 → `8091`, 9444 → `9127`); `macbook-pro` federated as a TurboFit node; 9 bot profiles | `devices/_mesh.md` rewritten 2026-11-29 — `/api/status` version 0.23.5, gateway running, overall ok; `:8091/v1/models` on omarchy lists the MacBook's `cyber-tiel-coder-35b-a3b` as a remote peer and a real completion returned `FEDERATION OK`; re-checked 2026-12-01, the peer is still advertised but its gateway answers `000`, so that proof is historical — `mesh-health` armed 06:30 |
+| hermes | the web app and the TurboFit gateway served from the **authority** `omarchy` (443 → `127.0.0.1:9119`, 9443 → `8091`, 9444 → `9127`); `macbook-pro` federated as a TurboFit node; 9 bot profiles | `devices/_mesh.md` re-verified 2026-12-02 — `/api/status` version 0.23.6, gateway running, overall ok, `auth_providers: ["nous"]` (the `basic` fallback is no longer offered after the upgrade); `:8091/v1/models` on omarchy lists the MacBook's `cyber-tiel-coder-35b-a3b` as a remote peer and a real completion returned `FEDERATION OK`; re-checked 2026-12-02, the peer is still advertised but its gateway answers `000`, so that proof is historical — `mesh-health` armed 06:30 |
 | turbofit | 62 catalog variants + recipes + manifest + matrix; `release-gate` specs campaign coverage; `artifact-audit` run by hand 2026-11-27 | [PR #51](https://github.com/SouthpawIN/turbofit/pull/51), 936 tests pass; the 1,165-cell campaign is the evidence ledger for every `measured` rung; the audit checked all 30 catalog sources against HF HEAD (5 pins behind, 3 re-uploads, 5 new files) into `bots/turbofit/.system/last-audit.md` |
 | pocketshop | `restock_math.py` + `trading_gate.py` decision math; `savings-markets` skill | 35 tests in `bots/pocketshop/tests/`; [PR #2](https://github.com/SouthpawIN/pocket-shop/pull/2) for the original EV path |
 | youtube | `scripts/cutroom.py` render + package | 27 tests on synthetic media |
@@ -93,8 +93,8 @@ Bookkeeping, counted not estimated:
   `## Needs from the operator` still asks which devices are on the tailnet, which
   phone OS, and whether the MacBook keeps a local TurboFit node role — all three
   answered in `devices/_mesh.md` (the MacBook *is* a node, but its `:8091`
-  gateway accepted no connections on 2026-12-01 while `omarchy` still
-  advertises the model, so federation is half-up; the phone is
+  gateway accepted no connections again on 2026-12-02 — day 2 — while `omarchy`
+  still advertises the model, so federation is half-up; the phone is
   `pixel-fold`/GrapheneOS, **signed in 2026-12-01** and active on the tailnet,
   with dashboard sign-in on the device still unverified). Filed as
   `hermes:needs-vs-record`; owner edit. The 19-day
