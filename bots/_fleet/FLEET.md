@@ -45,7 +45,8 @@ Bookkeeping, counted not estimated:
   assumption or decision — `ssi:private-profile`, `hermes:surface-attach`,
   `pocketshop:amazon-path`, `ev-discovery`, `sale-watch`, `anser:corpus-refresh`,
   `anser` channels, `resume` client facts, `metrics-sweep`'s approval,
-  `ssi`'s document row, the Darwin decision, `youtube:nightly-ingest`, and the
+  `ssi`'s document row, the Darwin decision, `ai-daw`'s GPU host,
+  `youtube:nightly-ingest`, and the
   operator-deferred `youtube:long-session-parts`); **6 waiting on a first
   artifact that does not exist** (a playable cup, a first denial, a first render
   ×2, a first deadline row, a first live application); **6 owner edits inside
@@ -96,9 +97,10 @@ Bookkeeping, counted not estimated:
   infrastructure watchdogs. Eight bots — `ai-daw`, `anser`, `kart-racer`,
   `pocketshop`, `resume`, `ssi`, `turbofit`, `youtube` — have no scheduled
   session at all, and the ninth (`hermes`) runs only a read-only health loop, so
-  not one of the six owner-edit rows or four arming rows can drain without the
-  operator opening that bot's own session. Klerik's boundary rule ("never edit
-  another bot's `BOT.md`") is not the bottleneck; the missing per-bot runner is.
+  not one of the six rows filed in another bot's lane or the four arming rows can
+  drain without the operator opening that bot's own session. Klerik's boundary
+  rule ("never edit another bot's `BOT.md`") is not the bottleneck; the missing
+  per-bot runner is.
   That is why four consecutive reconciles (2026-12-01 … 12-04) have claimed
   nothing, this one included — the queue is honest, the fleet is idle.
 - **`ssi` is 27 days `blocked`** (seeded 2026-11-07) with no human reply, so the
