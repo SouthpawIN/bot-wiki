@@ -141,6 +141,39 @@ the pinned revision's tree, and compare **sizes**, not just shas: a re-upload
 under a moved pin shows up as a size delta, and a delta under ~4 KiB is a
 metadata header rather than a re-quant — do not mark rungs stale on that alone.
 
+## Pitfall — a no-claim streak is a diagnosis, not a plan
+
+Five consecutive reconciles (2026-12-01 … 12-06) claimed nothing and each wrote a
+better paragraph saying why. The paragraphs were right and changed nothing: every
+open row needed the operator, a device, or another bot's `BOT.md`, so the loop's
+output was read by no one who could act on it. When a run claims nothing, spend
+the run on the *shape* of the block, not more evidence for it: group the open rows
+by who can act and write out the literal edit for each owner row
+(`bots/_fleet/owner-worklist.md`, regenerated each reconcile). "The queue is
+honest, the fleet is idle" is a diagnosis; a page of ten one-line edits is a plan.
+
+## Pitfall — test a blocker before inheriting it
+
+A queue row's stated blocker is a claim with a date on it, and rows outlive their
+reason. Three kinds of test cost one command each: a credential row — is the CLI
+installed at all (`command -v xurl`) and does the private path exist under either
+root (`$HERMES_HOME/private/`, `$HERMES_HOME/.hermes/private/`); a device row —
+`tailscale status` and a socket-scoped `curl` (`--socks5-hostname 127.0.0.1:1055`)
+to the service, because MagicDNS does not resolve from this container's resolver;
+a data-source row — one request, and read the *body size*: MTGStocks answers `302`
+then `202` with zero bytes, which is a bot wall, so "needs access confirmed" is
+real and a retry will never clear it. Name the result in the row ("probed
+<date>: …") either way; an untested blocker is how a fleet idles for a month.
+
+## Pitfall — a lost day looks like a green job
+
+`last_status: ok` says the last dispatch worked, not that the schedule held.
+`cron/jobs.json` carries `last_run_at` and `next_run_at` per job, and a daily job
+whose `last_run_at` is two days old with `next_run_at` already tomorrow means the
+day in between never fired — 2026-12-05 did not run at all, and both 12-04 and
+12-06 landed as ~17 h catch-ups after the container cycled. Read those two stamps
+against the calendar before writing "the loops fired today".
+
 ## Where the state lives
 
 `.system/` is **gitignored**. Queues, `continuity.md` and `injections.md` exist
@@ -149,6 +182,12 @@ only inside the clone that holds them, so a fresh clone (including
 and writes nothing. Work in `~/work/agent-wiki`, then copy `bots/*/.system`
 into the other clone after pushing. An empty queue is a missing clone, not an
 idle fleet — say so instead of exiting quietly.
+
+One exception, and it bites: `bots/_fleet/.system/queue.md` was tracked before the
+ignore rule, so it is still committed. `git add` on it prints "paths are ignored"
+and, because it is already in the index, the change lands anyway; do not read that
+warning as "unstaged" and re-add with `-f` on a hunch. Check
+`git ls-files bots/*/.system/` when it matters.
 
 ## Pitfall — a corrupt clone from an interrupted run
 
