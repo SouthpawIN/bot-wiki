@@ -1,7 +1,7 @@
 ---
 type: index
 title: Fleet
-updated: 2026-12-04
+updated: 2026-12-06
 tags: [fleet, index]
 ---
 
@@ -12,14 +12,15 @@ they all run on. Status legend: `live` (running now), `seeding` (skills written,
 loops not yet armed), `blocked` (needs a human decision), `paused` (archived —
 kept, not deleted).
 
-Verified against every `bots/*/BOT.md` on 2026-12-04, mechanically; status and
+Verified against every `bots/*/BOT.md` on 2026-12-06, mechanically; status and
 live-loop count are read from each BOT.md's frontmatter and its own Loops table,
 and **Blocked on** compresses that bot's `## Needs from the operator`, never
 invents one. Ten rows against ten BOT.md files, all ten agree, no row moved since
 2026-11-29: 2 `live` at 1 loop each, 7 `seeding` at 0, `ssi` `blocked` at 0.
 Two cells carry a fact re-probed today rather than a copied one: the MacBook's
 TurboFit gateway still refuses on `:8091` (`000` from this container over the
-tailnet, day 4, while `omarchy` answers `200`), and `ssi` is 27 days blocked.
+tailnet — SOCKS 1055, peer `active`, while `omarchy` answers `200` on both
+`/v1/models` and `/health`), day 6, and `ssi` is 29 days blocked.
 
 Bookkeeping, counted not estimated:
 
@@ -30,10 +31,13 @@ Bookkeeping, counted not estimated:
   exist in the `default` profile: those two loops plus `turbofit-gateway-watchdog`
   (every 10m) and `model-archive-watch` (every 30m), which are not bot loops. A
   loop whose BOT.md says `live` with no job behind it is an index bug. Their
-  clocks are not what runs them: today's 06:00 and 06:30 fires were dispatched at
-  23:21 as catch-ups (62,485 s and 60,685 s late) after the container cycled at
-  ~17:05 UTC, so the heartbeat is wake-driven — a day the box stays asleep is a
-  day the fleet does not reconcile.
+  clocks are not what runs them: the 2026-12-05 fires never landed at all (no
+  run recorded between `2026-12-04T23:25` and this one, while `next_run_at`
+  already read 12-07), and the 2026-12-06 06:00/06:30 fires were dispatched at
+  23:07/23:09 — the same ~17-hour catch-up the 12-04 pair got at 23:21
+  (62,485 s and 60,685 s late) after the container cycled at ~17:05 UTC. The
+  heartbeat is wake-driven: a day the box stays asleep is a day the fleet does
+  not reconcile, and 2026-12-05 was one.
 - **41 skills on disk** (`bots/*/skills/*/SKILL.md`): 35 named in their owner's
   Skills table, 2 fleet skills under `bots/_fleet/skills` (`sovthpaw-voice`,
   `wifi-scanner-control`), and 4 reachable by path but named in no published
@@ -55,15 +59,28 @@ Bookkeeping, counted not estimated:
   `hermes:needs-vs-record`); **4 arming rows** (`roster-sync-arm`,
   `ssi:deadline-watch-arm`, `ai-daw:engine-watch-arm`,
   `turbofit:artifact-audit-arm`). This loop arms nothing, spends nothing, and
-  sends nothing external.
+  sends nothing external. Re-counted row by row on 2026-12-06: the same 30 in the
+  same four classes, and the oldest open row (`ssi:private-profile`) is still an
+  operator action. One blocker was *tested* rather than assumed —
+  `pocketshop`'s `ev-discovery` is filed as needing "MTGStocks access confirmed",
+  and MTGStocks answers this container `302`→`202` with a zero-byte body (a bot
+  wall, not a page), so that row is blocked for a reason rather than on a stale
+  note.
+- **The 30 rows are one page now:** `bots/_fleet/owner-worklist.md` groups them
+  by who can act and writes out the literal edit for each owner row. It is
+  derived from the queues and regenerated each reconcile; the queues stay
+  authoritative. It exists because "the queue is honest, the fleet is idle" is
+  not actionable, and a five-run streak of empty claims is a diagnosis, not a
+  plan.
 - **Gates green at this commit:** `verify_bots.py` 10 bots / 41 skills / 14
-  loops / 0 problems, `senter_agent . --json` parses, `pytest` green, privacy
-  gate PASS. The bot-wiki log line carries the exact pass/skip counts.
+  loops / 0 problems, `senter_agent . --json` parses (35 KB), `pytest` 225 passed
+  / 5 skipped in 12 s, privacy gate PASS. The bot-wiki log line carries the
+  same counts.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
 | [[bots/bot-wiki/BOT\|bot-wiki]] | Klerik | the method itself | live | 1 | approve arming turbofit's `artifact-audit` at Monday 07:00 — the last step before TurboSouth can be `live` |
-| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its own `## Needs` rewrite — the record now answers all three asks (phone `pixel-fold` on GrapheneOS, **signed in 2026-12-01**; MacBook keeps its node role); the live faults are device-side: the MacBook's `:8091` gateway still accepts no connections (re-checked 2026-12-04, day 4), phone dashboard sign-in unverified — see drift |
+| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its own `## Needs` rewrite — the record now answers all three asks (phone `pixel-fold` on GrapheneOS, **signed in 2026-12-01**; MacBook keeps its node role); the live faults are device-side: the MacBook's `:8091` gateway still accepts no connections (re-checked 2026-12-06, day 6), phone dashboard sign-in unverified — see drift |
 | [[bots/turbofit/BOT\|turbofit]] | TurboSouth | TurboFit local inference + fit matrix | seeding | 0 | Darwin 125.3 GiB download decision; Arete on the unified ladder; an 8 GB card for the smoke test |
 | [[bots/pocketshop/BOT\|pocketshop]] | Binder | MTG card flipping | seeding | 0 | printer IP; eBay token; fee + restock limits |
 | [[bots/youtube/BOT\|youtube]] | Cutroom | Discord rants → YouTube | seeding | 0 | OBS output path; a 30-minute sample; channel identity |
@@ -101,9 +118,9 @@ Bookkeeping, counted not estimated:
   drain without the operator opening that bot's own session. Klerik's boundary
   rule ("never edit another bot's `BOT.md`") is not the bottleneck; the missing
   per-bot runner is.
-  That is why four consecutive reconciles (2026-12-01 … 12-04) have claimed
+  That is why five consecutive reconciles (2026-12-01 … 12-06) have claimed
   nothing, this one included — the queue is honest, the fleet is idle.
-- **`ssi` is 27 days `blocked`** (seeded 2026-11-07) with no human reply, so the
+- **`ssi` is 29 days `blocked`** (seeded 2026-11-07) with no human reply, so the
   14-day demote-to-`paused` rule is overdue. The row is Beacon's BOT.md, which
   only its owner edits, so the demotion stays a one-line owner edit;
   `bot-archive` carries the exact four lines it touches and the unpause ask, so
@@ -114,9 +131,9 @@ Bookkeeping, counted not estimated:
   `## Needs from the operator` still asks which devices are on the tailnet, which
   phone OS, and whether the MacBook keeps a local TurboFit node role — all three
   answered in `devices/_mesh.md` (the MacBook *is* a node, but its `:8091`
-  gateway accepted no connections again on 2026-12-02 — day 2 — and still
-  refused `:8091` on 2026-12-04, day 4, while `omarchy`
-  still advertises the model, so federation is half-up; the phone is
+  gateway accepted no connections again on 2026-12-02 — day 2 — and on
+  2026-12-04 (day 4) and 2026-12-06 (day 6), while `omarchy`
+  answers `200` and still advertises the model, so federation is half-up; the phone is
   `pixel-fold`/GrapheneOS, **signed in 2026-12-01** and active on the tailnet,
   with dashboard sign-in on the device still unverified). Filed as
   `hermes:needs-vs-record`; owner edit. The 19-day
