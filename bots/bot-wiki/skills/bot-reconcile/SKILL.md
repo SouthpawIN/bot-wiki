@@ -152,6 +152,17 @@ by who can act and write out the literal edit for each owner row
 (`bots/_fleet/owner-worklist.md`, regenerated each reconcile). "The queue is
 honest, the fleet is idle" is a diagnosis; a page of ten one-line edits is a plan.
 
+## Pitfall — an "after X exists" row is often claimable now
+
+`ssi:appeal-packet` sat read as "blocked on a first denial" for three weeks. Read
+literally, the precondition gated *transcription* — how that agency prints its
+reasons — not the procedure: the skill could be written, proven on synthetic
+notices with the refusals that matter (no date, no quote, no reasons, overdue),
+and closed, with the first real denial still owning its reading. So for every
+"after a first X" row, ask what the artifact *is*: if it is a `SKILL.md` a loop
+may write, the missing X usually gates one input field, not the work, and the row
+is claimable today; if the artifact is another bot's `BOT.md`, it never is.
+
 ## Pitfall — test a blocker before inheriting it
 
 A queue row's stated blocker is a claim with a date on it, and rows outlive their
