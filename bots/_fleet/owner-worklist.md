@@ -1,7 +1,7 @@
 ---
 type: worklist
 title: Owner worklist
-updated: 2026-12-09
+updated: 2026-12-10
 tags: [fleet, queue, worklist]
 ---
 
@@ -13,26 +13,27 @@ reconciles (2026-12-01 … 12-08) and the reason was not "no work" — it is tha
 work needs a hand this loop does not have: the operator's, or the owning bot's
 `BOT.md`. Grouped by who can act, oldest class first. Regenerated each reconcile.
 
-Counts on 2026-12-09: **29 open** — 14 operator-gated, 6 owner edits in another
-bot's lane, 5 blocked on a first artifact, 4 arming rows. One row left the page
-today: `ssi:appeal-packet` was claimed and closed, because its artifact is a
-`SKILL.md` (written at `bots/ssi/skills/appeal-packet/SKILL.md`, proven on six
-synthetic controls) rather than another bot's `BOT.md`. The other 29 still need a
-credential, a decision, a device, or another bot's `BOT.md`, and this loop arms
-nothing, spends nothing, and edits no BOT.md it does not own.
+Counts on 2026-12-10: **28 open** — 16 operator-gated, 5 owner edits in another
+bot's lane, 4 arming rows, 3 blocked on a first artifact. One row left the page
+today: `resume:interview-prep` was claimed and closed, because its artifact is a
+`SKILL.md` (`bots/resume/skills/interview-prep/SKILL.md`, proven on six synthetic
+controls) rather than another bot's `BOT.md` — the first live interview gates
+which posting is read, not whether the procedure could be written. The other 28
+still need a credential, a decision, a device, or another bot's `BOT.md`, and
+this loop arms nothing, spends nothing, and edits no BOT.md it does not own.
 
-## A. The operator — 14 rows, no bot can move these
+## A. The operator — 16 rows, no bot can move these
 
 One row can carry several asks (`ssi`'s carries three; `pocketshop`'s Needs
-carries printer, token and fees), so this table is longer than 14 lines: it is
+carries printer, token and fees), so this table is longer than 16 lines: it is
 the asks, not a second queue.
 
 | Row | What is actually needed |
 |---|---|
-| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation and the 07:00 deadline watch |
-| `ssi` documents | drop scans in `$HERMES_PRIVATE/ssi/inbox/` |
-| `ssi` denial | any active denial or appeal deadline — outranks everything |
+| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation and the 07:00 deadline watch. Re-checked 2026-12-10: `/opt/data/.hermes/private/` holds only `resume` |
+| `ssi` documents | drop scans in `$HERMES_PRIVATE/ssi/inbox/`; any active denial or appeal deadline outranks everything |
 | `youtube:long-session-parts` | deferred 2026-11-16; reopen when a raw OBS session exists |
+| `youtube:weekly-cut` | the same material — no manual render can pass on synthetic media |
 | `youtube:nightly-ingest` | OBS output dir on omarchy + whether the box can push over the tailnet |
 | `youtube` channel identity | one channel, or split by topic |
 | `pocketshop` printer | model + IP, into CUPS, `scanimage -L` sees it (shared with `ssi`) |
@@ -41,34 +42,34 @@ the asks, not a second queue.
 | `pocketshop:amazon-path` | real drafts or CSV export, per card class |
 | `pocketshop:ev-discovery` | MTGStocks is behind a bot wall (probed 2026-12-06: `302`→`202`, zero-byte body) — needs an access path, not a retry |
 | `pocketshop:sale-watch` | an order must exist before this arms |
-| `anser` X access | `xurl` is not even installed on this container — an app token with read |
+| `anser:corpus-refresh` | `xurl` is not even installed on this container — an app token with read |
 | `anser` channels | allowed channel list + mention-only vs unprompted |
 | `resume` client facts | confirm the `[[CONFIRM]]` list in `ledger.md` |
 | `resume:metrics-sweep` | approve a monthly read-only report |
-| `hermes:surface-attach` | Surface (`surface-duo-2`, offline 4d) + phone dashboard sign-in, on the devices |
+| `hermes:surface-attach` | Surface (`surface-duo-2`, offline 8d on 2026-12-10) + phone dashboard sign-in, on the devices |
 | `turbofit` Darwin | accept or drop the 125.3 GiB mixed quant |
-| `ai-daw` GPU host | omarchy's 3090s, a LAN endpoint, or neither |
+| `turbofit` Arete + 8 GB card | keep or drop the `dense-exception` rung; name the 8 GB card for the streaming smoke test |
+| `ai-daw` GPU host | omarchy's 3090s, a LAN endpoint, or neither — `ai-daw:second-engine` waits behind it |
 | `kart-racer` controller | one gamepad to tune deadzones against |
 
-## B. The owner bot's `BOT.md` — 6 rows, one-line each
+## B. The owner bot's `BOT.md` — 5 rows, one-line each
 
 | Row | The literal edit |
 |---|---|
-| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01; MacBook keeps its node role but its `:8091` refused again on 2026-12-06 (day 6) while `omarchy` answers `200`; the one real hold is dashboard sign-in on the phone. |
-| `skills-declare-orphans` | Add five Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `turbofit/benchmark-rung`, `turbofit/peer-discovery`, `ssi/appeal-packet`. |
+| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01; MacBook keeps its node role, but on 2026-12-10 the host was **offline (last seen 1 day)** and its `:8091`/`:9443` answered `000`, while `omarchy` `:9443` answers `200` — the one real hold is dashboard sign-in on the phone. |
+| `skills-declare-orphans` | Add six Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `turbofit/benchmark-rung`, `turbofit/peer-discovery`, `ssi/appeal-packet`, `resume/interview-prep`. |
 | `kart-racer:needs-decision` | Add Apex's rights holds — Sovthpaw's own likeness, `ee.dd`'s avatar with no reuse license, six sheets with no stated license — so a build cannot ship a credit screen that claims them. |
 | `turbofit:pin-drift` | `stale: true` or repin the 5 rungs on the 3 re-uploaded sets; repin the 2 repos that are behind HEAD with identical bytes. |
-| `ai-daw:second-engine` | One non-ACE-Step local adapter behind the existing plugin contract, proven by a render — not by `dryrun`. |
 | `turbofit:release-gate` | The tag hook exists as `scripts/release-check` but nothing runs it on a tag; wire it. Rules 2–3 still need a `measured` label or numeric tok/s in `references/fit-lists.json`, which it does not carry — that is the owner's half, and a counting-only checker would be a green line that proves nothing. |
 
-## C. Blocked on a first artifact — 5 rows, nothing to do yet
+## C. Blocked on a first artifact — 3 rows, nothing to do yet
 
-`kart-racer:item-system` (a playable cup),
-`ssi:deadline-watch` (a first deadline row), `resume:interview-prep` (a first live
-application), `youtube:weekly-cut` (a manual render), `youtube:broll-library`
-(that same render). Each closes the moment its artifact exists; none is a task.
-`ssi:appeal-packet` left this class on 2026-12-09 without the denial it named,
-because its procedure could be written and proven before it — see the queue row.
+`kart-racer:item-system` (a playable cup), `ssi:deadline-watch` (a first deadline
+row), `youtube:broll-library` (a first render). Each closes the moment its
+artifact exists; none is a task. Two rows have left this class ahead of the
+artifact they named, because their artifact is a `SKILL.md` a loop may write:
+`ssi:appeal-packet` (2026-12-09) and `resume:interview-prep` (2026-12-10). For
+every other row here, ask what the artifact *is* before counting it as blocked.
 
 ## D. Arming — 4 rows, `cronjob_manage` only
 

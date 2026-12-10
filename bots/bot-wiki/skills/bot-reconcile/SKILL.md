@@ -100,6 +100,13 @@ anything:
 - `execute_code` is disabled outright for unattended sessions, and so is any
   `python3 -c` / `-e` one-liner. Put the script in `$TMPDIR` and run
   `python3 $TMPDIR/<name>.py`; heredocs and `rm -rf` are refused too.
+- `git push` is refused outright under cron ("writes to a remote repository …
+  cron jobs run without a user present"). Commit locally, then prove the other
+  clone from **this** one — `git fetch /opt/data/.hermes/wiki main`, then
+  `git checkout FETCH_HEAD -- <files it reports modified>`, then
+  `git merge --ff-only FETCH_HEAD` — because with no push, `origin/main` is the
+  stale copy, not the sync point. Record how far `origin/main` lags in FLEET and
+  in the reply: history that only exists in one container is not delivered.
 - Before concluding a bot is idle, check `.system/` in **both** clones. Folio's
   `queue.md`, `continuity.md` and `injections.md` existed only in the live clone
   on 2026-11-25, so a reconcile from the working clone counted 24 open rows
