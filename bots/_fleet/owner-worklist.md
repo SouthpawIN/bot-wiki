@@ -1,7 +1,7 @@
 ---
 type: worklist
 title: Owner worklist
-updated: 2026-12-10
+updated: 2026-12-12
 tags: [fleet, queue, worklist]
 ---
 
@@ -13,14 +13,17 @@ reconciles (2026-12-01 … 12-08) and the reason was not "no work" — it is tha
 work needs a hand this loop does not have: the operator's, or the owning bot's
 `BOT.md`. Grouped by who can act, oldest class first. Regenerated each reconcile.
 
-Counts on 2026-12-10: **28 open** — 16 operator-gated, 5 owner edits in another
-bot's lane, 4 arming rows, 3 blocked on a first artifact. One row left the page
-today: `resume:interview-prep` was claimed and closed, because its artifact is a
-`SKILL.md` (`bots/resume/skills/interview-prep/SKILL.md`, proven on six synthetic
-controls) rather than another bot's `BOT.md` — the first live interview gates
-which posting is read, not whether the procedure could be written. The other 28
-still need a credential, a decision, a device, or another bot's `BOT.md`, and
-this loop arms nothing, spends nothing, and edits no BOT.md it does not own.
+Counts on 2026-12-12: **27 open** — 16 operator-gated, 5 owner edits in another
+bot's lane, 4 arming rows, 2 blocked on a first artifact. One row left the page
+today: `youtube:broll-library` was claimed and closed, because its artifact is a
+`SKILL.md` plus a stdlib indexer
+(`bots/youtube/skills/broll-library/SKILL.md`, proven on seven generated
+controls and four refusals) rather than another bot's `BOT.md` — the missing first
+render gates the *footage*, not the procedure. That is the third claim in a row
+(`ssi:appeal-packet`, `resume:interview-prep`, this one), all three for the same
+reason. The other 27 still need a credential, a decision, a device, or another
+bot's `BOT.md`, and this loop arms nothing, spends nothing, and edits no BOT.md it
+does not own.
 
 ## A. The operator — 16 rows, no bot can move these
 
@@ -46,7 +49,7 @@ the asks, not a second queue.
 | `anser` channels | allowed channel list + mention-only vs unprompted |
 | `resume` client facts | confirm the `[[CONFIRM]]` list in `ledger.md` |
 | `resume:metrics-sweep` | approve a monthly read-only report |
-| `hermes:surface-attach` | Surface (`surface-duo-2`, offline 8d on 2026-12-10) + phone dashboard sign-in, on the devices |
+| `hermes:surface-attach` | Surface (`surface-duo-2`, offline 10d on 2026-12-12) + phone dashboard sign-in, on the devices |
 | `turbofit` Darwin | accept or drop the 125.3 GiB mixed quant |
 | `turbofit` Arete + 8 GB card | keep or drop the `dense-exception` rung; name the 8 GB card for the streaming smoke test |
 | `ai-daw` GPU host | omarchy's 3090s, a LAN endpoint, or neither — `ai-daw:second-engine` waits behind it |
@@ -56,20 +59,22 @@ the asks, not a second queue.
 
 | Row | The literal edit |
 |---|---|
-| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01; MacBook keeps its node role, but on 2026-12-10 the host was **offline (last seen 1 day)** and its `:8091`/`:9443` answered `000`, while `omarchy` `:9443` answers `200` — the one real hold is dashboard sign-in on the phone. |
-| `skills-declare-orphans` | Add six Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `turbofit/benchmark-rung`, `turbofit/peer-discovery`, `ssi/appeal-packet`, `resume/interview-prep`. |
+| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01; MacBook keeps its node role, but on 2026-12-12 the host is **active** on the tailnet while `:8091`, `:9119` and its MagicDNS name answer `000` — a gateway restart, and `omarchy` `:9443` answers `200` with the `100.81.37.77/...` peer row already gone; the one real hold is dashboard sign-in on the phone. |
+| `skills-declare-orphans` | Add seven Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `turbofit/benchmark-rung`, `turbofit/peer-discovery`, `ssi/appeal-packet`, `resume/interview-prep`, `youtube/broll-library`. |
 | `kart-racer:needs-decision` | Add Apex's rights holds — Sovthpaw's own likeness, `ee.dd`'s avatar with no reuse license, six sheets with no stated license — so a build cannot ship a credit screen that claims them. |
 | `turbofit:pin-drift` | `stale: true` or repin the 5 rungs on the 3 re-uploaded sets; repin the 2 repos that are behind HEAD with identical bytes. |
 | `turbofit:release-gate` | The tag hook exists as `scripts/release-check` but nothing runs it on a tag; wire it. Rules 2–3 still need a `measured` label or numeric tok/s in `references/fit-lists.json`, which it does not carry — that is the owner's half, and a counting-only checker would be a green line that proves nothing. |
 
-## C. Blocked on a first artifact — 3 rows, nothing to do yet
+## C. Blocked on a first artifact — 2 rows, nothing to do yet
 
-`kart-racer:item-system` (a playable cup), `ssi:deadline-watch` (a first deadline
-row), `youtube:broll-library` (a first render). Each closes the moment its
-artifact exists; none is a task. Two rows have left this class ahead of the
-artifact they named, because their artifact is a `SKILL.md` a loop may write:
-`ssi:appeal-packet` (2026-12-09) and `resume:interview-prep` (2026-12-10). For
-every other row here, ask what the artifact *is* before counting it as blocked.
+`kart-racer:item-system` (a playable cup) and `ssi:deadline-watch` (a first
+deadline row). Each closes the moment its artifact exists; neither is a task.
+Three rows have left this class ahead of the artifact they named, because their
+artifact is a `SKILL.md` a loop may write: `ssi:appeal-packet` (2026-12-09),
+`resume:interview-prep` (2026-12-10) and `youtube:broll-library` (2026-12-12).
+For every other row here, ask what the artifact *is* before counting it as
+blocked — `item-system` is design prose that Apex's own sequencing rule defers
+until drift feel exists, and `deadline-watch` is an arm.
 
 ## D. Arming — 4 rows, `cronjob_manage` only
 
