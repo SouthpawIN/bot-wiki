@@ -1,7 +1,7 @@
 ---
 type: worklist
 title: Owner worklist
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [fleet, queue, worklist]
 ---
 
@@ -13,17 +13,19 @@ reconciles (2026-12-01 … 12-08) and the reason was not "no work" — it is tha
 work needs a hand this loop does not have: the operator's, or the owning bot's
 `BOT.md`. Grouped by who can act, oldest class first. Regenerated each reconcile.
 
-Counts on 2026-12-12: **27 open** — 16 operator-gated, 5 owner edits in another
-bot's lane, 4 arming rows, 2 blocked on a first artifact. One row left the page
-today: `youtube:broll-library` was claimed and closed, because its artifact is a
-`SKILL.md` plus a stdlib indexer
-(`bots/youtube/skills/broll-library/SKILL.md`, proven on seven generated
-controls and four refusals) rather than another bot's `BOT.md` — the missing first
-render gates the *footage*, not the procedure. That is the third claim in a row
-(`ssi:appeal-packet`, `resume:interview-prep`, this one), all three for the same
-reason. The other 27 still need a credential, a decision, a device, or another
-bot's `BOT.md`, and this loop arms nothing, spends nothing, and edits no BOT.md it
-does not own.
+Counts on 2026-12-13: **27 open** — 16 operator-gated, 5 owner edits in another
+bot's lane, 4 arming rows, 2 blocked on a first artifact. One row left and one
+arrived today, which is why the count did not move: `pocketshop:ev-discovery`
+closed on a **tested** blocker (MTGStocks publishes box prices and no box EV, and
+its public API is 403'd for unattended polling) plus the code half this loop may
+write (`bots/pocketshop/ev_ingest.py`, 11 tests), and `pocketshop:ev-source`
+opened in its place with the one decision that survived the test. That is the
+fourth claim in a row (`ssi:appeal-packet`, `resume:interview-prep`,
+`youtube:broll-library`, this one), and the first that was not a new `SKILL.md`:
+its artifact was a module in the bot's own tree, and its old blocker was a claim
+with a date on it that no longer held. The other 27 rows still need a credential,
+a decision, a device, or another bot's `BOT.md`, and this loop arms nothing,
+spends nothing, and edits no BOT.md it does not own.
 
 ## A. The operator — 16 rows, no bot can move these
 
@@ -43,7 +45,7 @@ the asks, not a second queue.
 | `pocketshop` eBay | `get_ebay_token.py` on omarchy → refresh token in `.env` |
 | `pocketshop` fees | confirm 13.25 % + $0.30, PWE $0.73 vs tracked $4.50, restock ceiling |
 | `pocketshop:amazon-path` | real drafts or CSV export, per card class |
-| `pocketshop:ev-discovery` | MTGStocks is behind a bot wall (probed 2026-12-06: `302`→`202`, zero-byte body) — needs an access path, not a retry |
+| `pocketshop:ev-source` | name the permitted EV source and drop a dated export (`set, product, ev, ev_as_of` as JSON or CSV) — the ingest is built and tested; MTGStocks has **no EV field** (probed 2026-12-13), only box prices, and 20 "Booster Box" products sit in the $150–$250 band, so the band is not the problem |
 | `pocketshop:sale-watch` | an order must exist before this arms |
 | `anser:corpus-refresh` | `xurl` is not even installed on this container — an app token with read |
 | `anser` channels | allowed channel list + mention-only vs unprompted |
@@ -59,7 +61,7 @@ the asks, not a second queue.
 
 | Row | The literal edit |
 |---|---|
-| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01; MacBook keeps its node role, but on 2026-12-12 the host is **active** on the tailnet while `:8091`, `:9119` and its MagicDNS name answer `000` — a gateway restart, and `omarchy` `:9443` answers `200` with the `100.81.37.77/...` peer row already gone; the one real hold is dashboard sign-in on the phone. |
+| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01; MacBook keeps its node role, but on 2026-12-13 the host reads `idle, tx 768 rx 172` while `:8091` answers `000` — a gateway restart it has not been given in 12 days — and `omarchy` `:9443` answers `200` with the `100.81.37.77/...` peer row already gone; the one real hold is dashboard sign-in on the phone. |
 | `skills-declare-orphans` | Add seven Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `turbofit/benchmark-rung`, `turbofit/peer-discovery`, `ssi/appeal-packet`, `resume/interview-prep`, `youtube/broll-library`. |
 | `kart-racer:needs-decision` | Add Apex's rights holds — Sovthpaw's own likeness, `ee.dd`'s avatar with no reuse license, six sheets with no stated license — so a build cannot ship a credit screen that claims them. |
 | `turbofit:pin-drift` | `stale: true` or repin the 5 rungs on the 3 re-uploaded sets; repin the 2 repos that are behind HEAD with identical bytes. |
@@ -71,10 +73,16 @@ the asks, not a second queue.
 deadline row). Each closes the moment its artifact exists; neither is a task.
 Three rows have left this class ahead of the artifact they named, because their
 artifact is a `SKILL.md` a loop may write: `ssi:appeal-packet` (2026-12-09),
-`resume:interview-prep` (2026-12-10) and `youtube:broll-library` (2026-12-12).
+`resume:interview-prep` (2026-12-10) and `youtube:broll-library` (2026-12-12) —
+and a fourth left section A today for the same underlying reason, a tested
+blocker plus code this loop may write (`pocketshop:ev-discovery`).
 For every other row here, ask what the artifact *is* before counting it as
 blocked — `item-system` is design prose that Apex's own sequencing rule defers
-until drift feel exists, and `deadline-watch` is an arm.
+until drift feel exists, and `deadline-watch` is an arm. `item-system` was
+re-tested today and is not claimable here for a second, harder reason: the
+container has no C# toolchain (`dotnet`, `mono`, `csc` all absent), so an item
+system could be written but never compiled or proven, and shipping unrun code
+into a repo that has never been opened in Unity is the worse artifact.
 
 ## D. Arming — 4 rows, `cronjob_manage` only
 

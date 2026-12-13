@@ -1,7 +1,7 @@
 ---
 type: index
 title: Fleet
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [fleet, index]
 ---
 
@@ -12,18 +12,17 @@ they all run on. Status legend: `live` (running now), `seeding` (skills written,
 loops not yet armed), `blocked` (needs a human decision), `paused` (archived —
 kept, not deleted).
 
-Verified against every `bots/*/BOT.md` on 2026-12-12, mechanically; status and
+Verified against every `bots/*/BOT.md` on 2026-12-13, mechanically; status and
 live-loop count are read from each BOT.md's frontmatter and its own Loops table,
 and **Blocked on** compresses that bot's `## Needs from the operator`, never
 invents one. Ten rows against ten BOT.md files, all ten agree: 2 `live` at 1 loop
 each, 7 `seeding` at 0, `ssi` `blocked` at 0. Two cells carry facts re-probed
-today rather than copied: `omarchy` answers `200` on `:9443/v1/models` (13 local
-models, and **no remote peer advertised** any more — the dead MacBook route is
-gone from the list instead of being offered and failing), while the MacBook is
-now **active on the tailnet** (direct `169.150.154.186:41641`, tx/rx moving) with
-`:8091`, `:9119` and its MagicDNS name **all `000`** — so the 11-day "asleep"
-diagnosis has resolved into a down gateway and a down dashboard on a reachable
-host, which is a restart, not a wake; and `ssi` is 35 days blocked.
+today rather than copied: `omarchy` answers `200` on `:9443/v1/models` while the
+MacBook is `idle, tx 768 rx 172` on the tailnet and answers **`000`** on `:8091`
+— day 12 of a reachable host with a down gateway, which is a restart, not a
+wake; and `ssi` is 36 days blocked. A third cell moved by measurement rather
+than by waiting: `pocketshop`'s EV source was tested, not inherited, and the
+loop's premise changed with the test (see the EV bullet under Known drift).
 
 Bookkeeping, counted not estimated:
 
@@ -36,64 +35,64 @@ Bookkeeping, counted not estimated:
   `profiles/<slug>/cron/` holds a job definition, so the fleet still has exactly
   two autonomous runners. A loop whose BOT.md says `live` with no job behind it
   is an index bug.
-- **The heartbeat is now failing, not just late.** `fleet-reconcile`'s stamps read
-  `last_run_at 2026-12-11T08:15` with **`last_status: error`** and
-  `next_run_at 2026-12-13T06:00` — so the 2026-12-12 06:00 fire never happened,
-  the 12-11 run was itself 2 h 15 m late, and **the last successful reconcile is
-  2026-12-10** (`16bab7e2`), which is also the last commit. The run writing this
-  line is the 15:51 catch-up, 9 h 51 m late. `mesh-health` rode the same
-  wake-up (`last_run_at 2026-12-12T15:52`, `ok`) after missing its 06:30 slot.
-  That is the standing pattern — 12-04, 12-06, 12-09, 12-10 and 12-11 all landed
-  between 08:00 and 23:45 on a 06:00 schedule, 12-08 died `interrupted` at 21:49,
-  12-05 and 12-07 never ran — and a failed run costs a day just as a sleeping
-  box does.
+- **The heartbeat held this run.** `fleet-reconcile`'s stamps read
+  `last_run_at 2026-12-12T15:58` (`ok`) with `next_run_at 2026-12-13T06:00`
+  consumed at 06:00 — this run *is* that dispatch, 13 h after yesterday's 15:58
+  catch-up and the first on-time fire since 2026-12-10. `mesh-health` last ran
+  12-12T15:52 (`ok`) and is due 06:30 today. The standing pattern is the risk
+  rather than the memory: 12-04, 12-06, 12-09, 12-10, 12-11 and 12-12 all landed
+  between 08:00 and 23:45 on a 06:00 schedule, 12-05 and 12-07 never ran, 12-08
+  died `interrupted` at 21:49, and 12-11 ended `error` — a lost day costs the
+  same as a sleeping box does.
 - **44 skills on disk** (`bots/*/skills/*/SKILL.md`, 42 bot + 2 fleet): 35 named
   in their owner's Skills table, 2 fleet skills under `bots/_fleet/skills`
   (`sovthpaw-voice`, `wifi-scanner-control`), and **7** reachable by path but
   named in no published skill list — `ai-daw/stem-separation`,
   `anser/faq-distill`, `turbofit/benchmark-rung`, `turbofit/peer-discovery`,
   `ssi/appeal-packet`, `resume/interview-prep`, and `youtube/broll-library`
-  (written today) — because only the owner edits its BOT.md. The validator
+  (written 2026-12-12) — because only the owner edits its BOT.md. The validator
   counts them rather than hiding them.
-- **27 open `[ ]` queue rows** across eleven queue files (ten bots + fleet), one
-  fewer than 2026-12-10 because `youtube:broll-library` closed today, in four
-  classes: **16 operator-gated** (a credential, device, order, material, price
-  assumption or decision — `ssi:private-profile`, `ssi`'s document row,
-  `hermes:surface-attach`, `pocketshop:amazon-path`, `ev-discovery`,
-  `sale-watch`, `anser:corpus-refresh`, `anser` channels, `resume` client facts,
-  `metrics-sweep`'s approval, `youtube:nightly-ingest`, the operator-deferred
-  `youtube:long-session-parts` and `weekly-cut`, the Darwin decision, Arete and
-  the 8 GB card, `ai-daw`'s GPU host and `ai-daw:second-engine` behind it);
-  **5 owner edits inside another bot's lane** (`hermes:needs-vs-record`,
-  `skills-declare-orphans` — now 7 skills, `kart-racer:needs-decision`,
-  `turbofit:pin-drift`, `turbofit:release-gate`'s tag hook); **4 arming rows**
-  (`turbofit:artifact-audit-arm`, `kart-racer:roster-sync-arm`,
-  `ai-daw:engine-watch-arm`, `ssi:deadline-watch-arm`); **2 waiting on a first
-  artifact** (a playable cup, a first deadline row). This loop arms nothing,
-  spends nothing, and sends nothing external. One blocker was *tested* rather
-  than assumed — `pocketshop`'s `ev-discovery` is filed as needing "MTGStocks
-  access confirmed", and MTGStocks answers this container `302`→`202` with a
-  zero-byte body (a bot wall, not a page), so that row is blocked for a reason
-  rather than on a stale note.
+- **27 open queue rows** across eleven queue files (ten bots + fleet) — the same
+  count as 2026-12-12 for a reason worth stating: `pocketshop:ev-discovery`
+  closed and `pocketshop:ev-source` opened in its place, so the queue shrank by
+  nothing and got sharper. In four classes: **16 operator-gated** (a credential,
+  device, order, material, price assumption or decision — `ssi:private-profile`,
+  `ssi`'s document row, `hermes:surface-attach`, `pocketshop:amazon-path`,
+  `pocketshop:ev-source`, `sale-watch`, `anser:corpus-refresh`, `anser` channels,
+  `resume` client facts, `metrics-sweep`'s approval, `youtube:nightly-ingest`,
+  the operator-deferred `youtube:long-session-parts` and `weekly-cut`, the
+  Darwin decision, Arete and the 8 GB card, `ai-daw`'s GPU host and
+  `ai-daw:second-engine` behind it); **5 owner edits inside another bot's lane**
+  (`hermes:needs-vs-record`, `skills-declare-orphans` — now 7 skills,
+  `kart-racer:needs-decision`, `turbofit:pin-drift`, `turbofit:release-gate`'s
+  tag hook); **4 arming rows** (`turbofit:artifact-audit-arm`,
+  `kart-racer:roster-sync-arm`, `ai-daw:engine-watch-arm`,
+  `ssi:deadline-watch-arm`); **2 waiting on a first artifact** (a playable cup, a
+  first deadline row). This loop arms nothing, spends nothing, and sends nothing
+  external. The blocker *tested* today rather than inherited is the EV one, and
+  the test reversed it: MTGStocks answers its sealed index unauthenticated
+  (`200`, 1,003,259 bytes, 320 sets, 1993–2027) and carries **no EV field at
+  all** — so the row is now blocked on a missing field, not on a bot wall, and
+  the wall was never the reason.
 - **The open rows are one page:** `bots/_fleet/owner-worklist.md` groups them by
   who can act and writes out the literal edit for each owner row. It is derived
   from the queues and regenerated each reconcile; the queues stay authoritative.
 - **Gates green at this commit:** `verify_bots.py` 10 bots / 44 skills / 14 loops
-  / 0 problems, `senter_agent . --json` parses (103 documents), `pytest` 225
-  passed / 5 skipped, privacy gate PASS on the staged set. The bot-wiki log line
-  carries the same counts.
+  / 0 problems, `senter_agent . --json` parses (104 documents), `pytest` 236
+  passed / 5 skipped (11 of them the new `ev_ingest` tests), privacy gate PASS on
+  the staged set. The bot-wiki log line carries the same counts.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
 | [[bots/bot-wiki/BOT\|bot-wiki]] | Klerik | the method itself | live | 1 | approve arming turbofit's `artifact-audit` at Monday 07:00 — the last step before TurboSouth can be `live` |
-| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its own `## Needs` rewrite — the record now answers all three asks (phone `pixel-fold` on GrapheneOS, **signed in 2026-12-01**; MacBook keeps its node role); the live fault is device-side: on 2026-12-12 the MacBook host is **active** but `:8091`, `:9119` and its dashboard name answer `000`, so its gateway needs a restart — see drift |
+| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its own `## Needs` rewrite — the record now answers all three asks (phone `pixel-fold` on GrapheneOS, **signed in 2026-12-01**; MacBook keeps its node role); the live fault is device-side: on 2026-12-13 the MacBook reads `idle, tx 768 rx 172` on the tailnet while `:8091` answers `000`, so its gateway needs a restart — day 12, see drift |
 | [[bots/turbofit/BOT\|turbofit]] | TurboSouth | TurboFit local inference + fit matrix | seeding | 0 | Darwin 125.3 GiB download decision; Arete on the unified ladder; an 8 GB card for the smoke test |
-| [[bots/pocketshop/BOT\|pocketshop]] | Binder | MTG card flipping | seeding | 0 | printer IP; eBay token; fee + restock limits |
+| [[bots/pocketshop/BOT\|pocketshop]] | Binder | MTG card flipping | seeding | 0 | printer IP; eBay token; fee + restock limits; an EV source — MTGStocks publishes box prices, not box EV |
 | [[bots/youtube/BOT\|youtube]] | Cutroom | Discord rants → YouTube | seeding | 0 | OBS output path; a 30-minute sample; channel identity |
 | [[bots/ai-daw/BOT\|ai-daw]] | Riff | music generation plugin | seeding | 0 | GPU host for ACE-Step; plugin vs existing DAW UI |
 | [[bots/anser/BOT\|anser]] | Anser | mod answer bot | seeding | 0 | X read credentials; channel list + mention policy |
 | [[bots/kart-racer/BOT\|kart-racer]] | Apex | **Nous Racers** — Unity kart racer | seeding | 0 | repo visibility; Unity version; a controller to tune deadzones |
-| [[bots/ssi/BOT\|ssi]] | Beacon | benefits paperwork (two-layer: public template + private profile) | blocked | 0 | private profile not yet created (35 days); documents in hand; any active denial — `appeal-packet` no longer waits on the first one |
+| [[bots/ssi/BOT\|ssi]] | Beacon | benefits paperwork (two-layer: public template + private profile) | blocked | 0 | private profile not yet created (36 days); documents in hand; any active denial — `appeal-packet` no longer waits on the first one |
 | [[bots/resume/BOT\|resume]] | Folio | one client's résumé: ledger, rewrite, tailoring | seeding | 0 | profile shape unconfirmed; `metrics-sweep` unarmed; one-page default undecided |
 
 ## What is built, not just specified
@@ -103,7 +102,7 @@ Bookkeeping, counted not estimated:
 | bot-wiki | `scripts/verify_bots.py`, `tools/publish_skills.py`, `fleet-reconcile` cron; `bot-archive` for the lifecycle's other end | 10 bot loaders + the shared `sovthpaw-voice` and `wifi-scanner-control` skills; `bot-reconcile`, `bot-authoring`, `bot-promote`, `bot-archive` all written |
 | hermes | the web app and the TurboFit gateway served from the **authority** `omarchy` (443 → `127.0.0.1:9119`, 9443 → `8091`, 9444 → `9127`); `macbook-pro` federated as a TurboFit node; 9 bot profiles | `devices/_mesh.md` re-verified 2026-12-02 — `/api/status` version 0.23.6, gateway running, overall ok; re-probed 2026-12-12 — omarchy `:9443/v1/models` **200** with 13 local models and **no `100.81.37.77/...` peer row** (the stale route is gone), authority now on **1.0.2** per mesh-health's 15:52 entry, while the MacBook host is `active` and answers `000` on `:8091`, `:9119` and its ts.net name — `mesh-health` armed 06:30 |
 | turbofit | 62 catalog variants + recipes + manifest + matrix; `release-gate` specs campaign coverage; `artifact-audit` run by hand 2026-11-27 | [PR #51](https://github.com/SouthpawIN/turbofit/pull/51), 936 tests pass; the 1,165-cell campaign is the evidence ledger for every `measured` rung; the audit checked all 30 catalog sources against HF HEAD (5 pins behind, 3 re-uploads, 5 new files) into `bots/turbofit/.system/last-audit.md` |
-| pocketshop | `restock_math.py` + `trading_gate.py` decision math; `savings-markets` skill | 35 tests in `bots/pocketshop/tests/`; [PR #2](https://github.com/SouthpawIN/pocket-shop/pull/2) for the original EV path |
+| pocketshop | `restock_math.py` + `trading_gate.py` decision math; `ev_ingest.py` — a dated EV export (JSON or CSV) into `restock_math.Candidate`s, 30-day and band rules in code; `savings-markets` skill | 46 tests in `bots/pocketshop/tests/` (35 + 11 new); [PR #2](https://github.com/SouthpawIN/pocket-shop/pull/2) for the original EV path; `ev_ingest` proven 2026-12-13 on synthetic exports — sorted candidates, byte-identical repeat, and five refusals (exit 3 missing file / 4 undated, future-dated, non-numeric or within-file duplicate / 5 under three candidates) that write nothing |
 | youtube | `scripts/cutroom.py` render + package; `skills/broll-library` (index a b-roll tree, place insets by rule) | 27 tests on synthetic media; broll-library proven 2026-12-12 on 7 generated controls — index byte-identical (`sha256 6fb02b90…`), 3/3 segments placed from 4 clips with no reuse, `insets.json` byte-identical (`sha256 d9b48981…`), and four refusals (2 no video / 3 unreadable clip / 4 malformed segments / 5 no honest match) that write nothing |
 | ai-daw | `plugin/` — six `daw_*` tools, adapters (acestep / replicate / dryrun), renderer; `eval/` — the frozen 6-prompt eval harness `engine-watch` runs | 35 tests (28 plugin + 7 eval), real audio via ffmpeg, no weights; the harness run rendered 6/6 on `dryrun` and repeated byte-identically — `bots/ai-daw/.system/last-eval.json`, verdict `unscored - human listen required` until a human scores it |
 | anser | `scripts/corpus.py` fetch/cache/cite/refuse | 12 tests, import mode needs no credentials; `faq-distill` skill written 2026-11-11 |
@@ -124,32 +123,39 @@ Bookkeeping, counted not estimated:
   drain without the operator opening that bot's own session. Klerik's boundary
   rule ("never edit another bot's `BOT.md`") is not the bottleneck; the missing
   per-bot runner is.
-  Six consecutive reconciles (2026-12-01 … 12-08) claimed nothing. Three runs have
-  now claimed in a row — `ssi:appeal-packet` (12-09), `resume:interview-prep`
-  (12-10) and `youtube:broll-library` (12-12) — and all three were claimable for
-  the same single reason: the artifact was a `SKILL.md` this loop may write, not
-  another bot's `BOT.md`. The remaining 27 rows have no executor.
-- **`origin/main` is five commits behind this clone, and the one-way check is
-  the only one that sees it.** GitHub still serves `d01a06fd` (the 2026-12-06
-  reconcile) while local HEAD holds five commits on top: 12-09 reconcile,
-  mesh-health 12-10, the 12-10 reconcile, mesh-health 12-12 and this run. Today's
-  run reported `git log HEAD..origin/main` as empty and read that as "current" —
-  wrong, because that command asks only whether *origin* is ahead; the count that
-  matters here is `git rev-list --count origin/main..HEAD` = 5. A scheduled run may
-  not write to a remote branch (the approval policy refuses `git push` with no
-  user present), so the local-only window grows by one commit per run until the
-  operator pushes; the remote is the stale copy, not the sync point, and the
-  12-11 run left no commit at all because it ended `error`.
-- **One tracked file moved under this run, and it was not this loop's:**
-  `bots/hermes/BOT.md` arrived dirty with mesh-health's uncommitted 2026-12-11 log
-  entry, and `mesh-health` then ran a 15:52 catch-up and committed it as
-  `e8cfd5c9` with its 2026-12-12 entry while this run was drafting. Nothing of it
-  was overwritten — the fleet commit sits on top — and because a loader does not
-  render `## Log`, no republish was owed either way. Note what that entry leaves
-  open: it reports the MacBook **back online** but ends "MacBook `:8091` gateway
-  untested this run", which this run's probe answered (`000` on `:8091`, `:9119`
-  and the ts.net name).
-- **`ssi` is 35 days `blocked`** (seeded 2026-11-07) with no human reply, so the
+  Six consecutive reconciles (2026-12-01 … 12-08) claimed nothing. Four runs
+  have now claimed in a row — `ssi:appeal-packet` (12-09),
+  `resume:interview-prep` (12-10), `youtube:broll-library` (12-12) and
+  `pocketshop:ev-discovery` (12-13) — and the first three were claimable for one
+  reason: the artifact was a `SKILL.md` this loop may write, not another bot's
+  `BOT.md`. The fourth was claimable for a different one and is the pattern worth
+  keeping: its blocker had a **date on it**, the date was tested, and the test
+  replaced the blocker — "MTGStocks is a bot wall" became "MTGStocks publishes no
+  EV field", which is a different row and a different owner. The remaining 27
+  rows have no executor.
+- **`origin/main` is six commits behind this clone, and the one-way check is the
+  only one that sees it.** GitHub still serves `d01a06fd` (the 2026-12-06
+  reconcile) while local HEAD holds six commits on top: 12-09 reconcile,
+  mesh-health 12-10, the 12-10 reconcile, mesh-health 12-12, the 12-12 reconcile
+  (`e9b14ceb`) and this run. Each run that checks only `git log HEAD..origin/main`
+  reads "current" and is wrong, because that command asks whether *origin* is
+  ahead; the count that matters is `git rev-list --count origin/main..HEAD` = 6.
+  A scheduled run may not write to a remote branch (the approval policy refuses
+  `git push` with no user present), so the local-only window grows by one commit
+  per run until the operator pushes; the remote is the stale copy, not the sync
+  point, and the 12-11 run left no commit at all because it ended `error`.
+- **Both clones arrived clean this run, for the first time in a week.**
+  `~/.hermes/wiki` and `~/work/agent-wiki` were both at `e9b14ceb` with an empty
+  `git status`, so nothing had to be repaired, rebased or merged and no other
+  bot's file was in flight. Yesterday's overlap is closed: mesh-health's
+  2026-12-11 entry and its 15:52 12-12 catch-up landed as `e8cfd5c9`, and that
+  entry's open question — "MacBook `:8091` gateway untested this run" — was
+  answered by yesterday's probe and again today (`000`, host `idle`). One stray
+  remains untracked in the live clone and is *not* this loop's to move:
+  `topics/turbofit/catalog-configuration-checklist.md` (a turbofit benchmark
+  campaign page, dated November) sits outside `bots/`, so the git contract leaves
+  it alone; noted, not deleted and not committed.
+- **`ssi` is 36 days `blocked`** (seeded 2026-11-07) with no human reply, so the
   14-day demote-to-`paused` rule is overdue. The row is Beacon's BOT.md, which
   only its owner edits, so the demotion stays a one-line owner edit;
   `bot-archive` carries the exact four lines it touches and the unpause ask, so
@@ -161,10 +167,11 @@ Bookkeeping, counted not estimated:
   phone OS, and whether the MacBook keeps a local TurboFit node role — all three
   answered in `devices/_mesh.md` (the MacBook *is* a node; on 2026-12-03, 12-04,
   12-06, 12-09 and 12-10 its gateway accepted nothing, on 12-11 the host was
-  offline, and on **2026-12-12 the host is active while `:8091`, `:9119` and its
-  MagicDNS name still answer `000`** — device-side restart, and omarchy has
-  already stopped advertising the `100.81.37.77/cyber-tiel-coder-35b-a3b` route;
-  the phone is `pixel-fold`/GrapheneOS, **signed in 2026-12-01**, with dashboard
+  offline, and on **2026-12-13 the host reads `idle, tx 768 rx 172` while
+  `:8091` still answers `000`** — day 12 of a device-side restart it has not been
+  given, and omarchy has already stopped advertising the
+  `100.81.37.77/cyber-tiel-coder-35b-a3b` route; the phone is
+  `pixel-fold`/GrapheneOS, **signed in 2026-12-01**, with dashboard
   sign-in on the device still unverified and its tailnet row now reasonless
   `-`). Filed as `hermes:needs-vs-record`; owner edit. The 19-day
   `443 → 127.0.0.1:8788` finding is now **moot, not fixed** — the box it was
@@ -178,6 +185,18 @@ Bookkeeping, counted not estimated:
   2026-11-17) and **0 of 35 portrait files exist in the repo**, so a build
   renders 35 missing avatars and the loop's art half has nothing to refresh.
   Owner edits, staged in `bots/kart-racer/.system/last-roster-sync.md`.
+- **`pocketshop`'s EV loop was blocked on a fiction.** `ev-discovery` step 1 says
+  "refresh MTGStocks EV", and MTGStocks publishes no EV: the sealed index is
+  1,003,259 bytes of JSON for 320 sets and carries `latestPrice.average/market`
+  only, with `contains: []` on the product detail and CloudFront 403s once
+  unattended polling starts (probed 2026-12-13). The old "bot wall" note reached
+  the right verdict for the wrong reason — the site renders fine in a browser.
+  What the index does prove is that the band is not empty: **121** priced
+  "Booster Box" products, **20** inside $150–$250. So the loop waits on a
+  *field*, not on traffic: the source is now `pocketshop:ev-source` (the
+  operator's call), the ingest is `bots/pocketshop/ev_ingest.py` (built, 11
+  tests), and the loop itself is untouched at `ready` — its step 1 still names
+  MTGStocks and that wording is Binder's line to change.
 - **Undeclared skills** (`ai-daw/stem-separation`, `anser/faq-distill`,
   `turbofit/benchmark-rung`, `turbofit/peer-discovery`, `ssi/appeal-packet`,
   `resume/interview-prep`, `youtube/broll-library`): the procedure exists and
