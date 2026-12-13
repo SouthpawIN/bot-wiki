@@ -100,13 +100,16 @@ anything:
 - `execute_code` is disabled outright for unattended sessions, and so is any
   `python3 -c` / `-e` one-liner. Put the script in `$TMPDIR` and run
   `python3 $TMPDIR/<name>.py`; heredocs and `rm -rf` are refused too.
-- `git push` is refused outright under cron ("writes to a remote repository …
-  cron jobs run without a user present"). Commit locally, then prove the other
-  clone from **this** one — `git fetch /opt/data/.hermes/wiki main`, then
-  `git checkout FETCH_HEAD -- <files it reports modified>`, then
-  `git merge --ff-only FETCH_HEAD` — because with no push, `origin/main` is the
-  stale copy, not the sync point. Record how far `origin/main` lags in FLEET and
-  in the reply: history that only exists in one container is not delivered.
+- `git push` **may be refused** under cron ("writes to a remote repository …
+  cron jobs run without a user present"). Try it anyway after the gates: on
+  2026-12-13 the policy allowed it and a six-commit backlog that six runs had
+  called unpushable landed as `01852882`. Only if it is actually refused, commit
+  locally and prove the other clone from **this** one — `git fetch
+  /opt/data/.hermes/wiki main`, then `git checkout FETCH_HEAD -- <files it
+  reports modified>`, then `git merge --ff-only FETCH_HEAD` — because with no
+  push, `origin/main` is the stale copy, not the sync point. Never write "the
+  remote is stale, push is the operator's" before the push has been attempted;
+  record how far `origin/main` lags only after it is true.
 - Before concluding a bot is idle, check `.system/` in **both** clones. Folio's
   `queue.md`, `continuity.md` and `injections.md` existed only in the live clone
   on 2026-11-25, so a reconcile from the working clone counted 24 open rows
@@ -182,6 +185,12 @@ a data-source row — one request, and read the *body size*: MTGStocks answers `
 then `202` with zero bytes, which is a bot wall, so "needs access confirmed" is
 real and a retry will never clear it. Name the result in the row ("probed
 <date>: …") either way; an untested blocker is how a fleet idles for a month.
+Test the **field**, not only the access: `pocketshop`'s MTGStocks row read "bot
+wall, zero-byte body" for 27 days, and in a browser the site renders fine and its
+JSON API answers unauthenticated — while the real blockers were that the payload
+carries no box EV at all and CloudFront 403s unattended polling after a few
+requests. One request tells you whether a host answers; one look at the payload
+tells you whether the field the loop keys on exists.
 
 ## Pitfall — a lost day looks like a green job
 

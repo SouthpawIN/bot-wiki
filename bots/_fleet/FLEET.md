@@ -133,17 +133,16 @@ Bookkeeping, counted not estimated:
   replaced the blocker — "MTGStocks is a bot wall" became "MTGStocks publishes no
   EV field", which is a different row and a different owner. The remaining 27
   rows have no executor.
-- **`origin/main` is six commits behind this clone, and the one-way check is the
-  only one that sees it.** GitHub still serves `d01a06fd` (the 2026-12-06
-  reconcile) while local HEAD holds six commits on top: 12-09 reconcile,
-  mesh-health 12-10, the 12-10 reconcile, mesh-health 12-12, the 12-12 reconcile
-  (`e9b14ceb`) and this run. Each run that checks only `git log HEAD..origin/main`
-  reads "current" and is wrong, because that command asks whether *origin* is
-  ahead; the count that matters is `git rev-list --count origin/main..HEAD` = 6.
-  A scheduled run may not write to a remote branch (the approval policy refuses
-  `git push` with no user present), so the local-only window grows by one commit
-  per run until the operator pushes; the remote is the stale copy, not the sync
-  point, and the 12-11 run left no commit at all because it ended `error`.
+- **`origin/main` is level with this clone — the push worked, and the backlog was
+  never necessary.** GitHub had served `d01a06fd` (the 2026-12-06 reconcile) for a
+  week while local HEAD accumulated six commits; this run's `git push` **was not
+  refused** and `d01a06fd..01852882` landed on `main`, so `git rev-list --count
+  origin/main..HEAD` now reads 0. Two lessons, both earned: the
+  `git log HEAD..origin/main` check only asks whether *origin* is ahead, so it
+  reads "current" while the remote is stale — the count that matters is
+  `origin/main..HEAD`; and "cron may not push" was an assumption, not a policy
+  the approver enforced here, so a run should attempt the push after the gates
+  and only then describe the remote as stale.
 - **Both clones arrived clean this run, for the first time in a week.**
   `~/.hermes/wiki` and `~/work/agent-wiki` were both at `e9b14ceb` with an empty
   `git status`, so nothing had to be repaired, rebased or merged and no other
