@@ -142,6 +142,23 @@ with that reason in the log, not to ship a counting-only checker and mark it don
 Same test as the queue-row rule above: read what the artifact must *assert*, not
 what is easy to count.
 
+## Pitfall — the gate fires on the client's own words, and on a chained command
+
+Running a loop by hand can carry private facts straight into an artifact this loop
+then commits: `metrics-sweep` reports certifications and place names verbatim, and
+the gate's `state` class matches all 50 US state names **even inside an agency's
+full legal name** — a certification line that spells the state out fails, while the
+agency acronym alone (`TABC`) passes. Scrub state names and agency expansions before
+staging, keep the full report in `.system/` (gitignored) and the injection
+count-only, then re-run `python tools/privacy_gate.py . --staged`; do not assume the
+first FAIL is a false positive, it is usually the gate being right about the wrong
+file.
+
+Related: `git commit -m … && git push` is blocked **whole** when the policy refuses
+the push — nothing is committed and no output from the commit appears, which reads
+like a silent failure. Commit in its own call, then attempt the push separately, so
+the local record survives a refusal.
+
 ## Pitfall — Hugging Face `/tree` is not recursive
 
 `/api/models/<repo>/tree/main` lists the root only, so a repo whose quants sit in
