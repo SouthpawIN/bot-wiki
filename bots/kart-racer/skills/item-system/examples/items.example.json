@@ -1,0 +1,53 @@
+{
+  "schema": "nrcu-items/v1",
+  "items": [
+    {
+      "id": "burst",
+      "label": "Burst",
+      "archetype": "boost",
+      "targeting": "self",
+      "travel": "instant",
+      "hit_response": "none",
+      "duration_s": 1.8,
+      "cooldown_s": 0,
+      "counterplay": ["hold-the-line"],
+      "roll": { "min_position": 6, "max_position": 8, "weight": 4 }
+    },
+    {
+      "id": "lance",
+      "label": "Lance",
+      "archetype": "projectile",
+      "targeting": "forward",
+      "travel": "projectile",
+      "hit_response": "spin",
+      "duration_s": 1.1,
+      "cooldown_s": 6,
+      "counterplay": ["swerve", "hop", "block"],
+      "roll": { "min_position": 2, "max_position": 6, "weight": 3 }
+    },
+    {
+      "id": "slick",
+      "label": "Slick",
+      "archetype": "trap",
+      "targeting": "nearest-behind",
+      "travel": "ground",
+      "hit_response": "slow",
+      "duration_s": 3.0,
+      "cooldown_s": 8,
+      "counterplay": ["brake", "take-the-outside", "hop"],
+      "roll": { "min_position": 1, "max_position": 5, "weight": 3 }
+    },
+    {
+      "id": "seeker",
+      "label": "Seeker",
+      "archetype": "projectile",
+      "targeting": "nearest-ahead",
+      "travel": "homing",
+      "hit_response": "stall",
+      "duration_s": 1.4,
+      "cooldown_s": 20,
+      "counterplay": ["swerve", "block", "drop-behind"],
+      "roll": { "min_position": 7, "max_position": 8, "weight": 1 }
+    }
+  ]
+}
