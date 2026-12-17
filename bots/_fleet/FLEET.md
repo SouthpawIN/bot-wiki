@@ -175,19 +175,18 @@ Bookkeeping, counted not estimated:
   — but no Uber bullet carries a digit; the only "number" in that role is the
   word `Platinum`. One line for the owner, and a reminder that a table's counts
   are a claim like any other.
-- **`origin/main` is five commits behind, and the 12-13 push did not establish a habit.**
-  GitHub answered `810a08e4` at the start of this run while local HEAD held the
-  12-13 skill edit, mesh-health's 12-13 and 12-14 entries, and the 12-14, 12-15
-  and 12-16 reconciles (`git rev-list --count origin/main..HEAD` → 5 before this
-  commit). `HEAD..origin/main` reads empty and that proves nothing — the count
-  that matters is `origin/main..HEAD`. The policy is neither "cron may not push"
-  (12-13 disproved that) nor "cron may push" (12-14, 12-15 and 12-16 refused):
-  it is decided per run, so a run attempts the push, records which way it went,
-  and only then describes the remote. **2026-12-16: refused** — "writes to a
-  remote repository … cron jobs run without a user present to approve it" — so
-  `origin/main` is the stale copy and the backlog is seven commits (`59732206`,
-  mesh-health's 12-16 check, landed while this run drafted) until a session with
-  a user pushes.
+- **`origin/main` is ten commits behind, and the push is now blocked before it
+  starts.** GitHub still answers `810a08e4` (2026-12-13) while local HEAD holds
+  the 12-13 skill edit, mesh-health's 12-13 … 12-17 entries, and the 12-14, 12-15,
+  12-16 and 12-17 reconciles (`git rev-list --count origin/main..HEAD` → 8 before
+  this run, 10 after it). `HEAD..origin/main` reads empty and that proves nothing — the
+  count that matters is `origin/main..HEAD`. The policy is decided per run, so a
+  run attempts the push and records which way it went: **2026-12-16: refused**
+  ("writes to a remote repository … cron jobs run without a user present to
+  approve it"); **2026-12-17: blocked by the approval policy on the command
+  itself**, which also forbids retrying it by another route — so `origin/main` is
+  the stale copy and the backlog is ten commits until a session with a user
+  pushes. This is the operator's step, not a missing habit.
 - **The clones diverge one commit at a time, and the stray outside `bots/` is still
   there.** Both clones arrived at `5a88abb1` with byte-identical `bots/*/.system/`
   trees, then `~/.hermes/wiki` (this run's clone) took `mesh-health`'s 08:29 commit
