@@ -218,6 +218,26 @@ day in between never fired — 2026-12-05 did not run at all, and both 12-04 and
 12-06 landed as ~17 h catch-ups after the container cycled. Read those two stamps
 against the calendar before writing "the loops fired today".
 
+Then ask *why*, because the stamps cannot tell you: `uptime -s` and the last
+tick of the shortest interval job (`model-archive-watch`, every 30m) separate
+"the scheduler skipped it" from "the box was not running". On 2026-12-20 the
+stamps looked like a sixth consecutive skipped slot and the truth was a
+**48-hour container outage** (boot 23:17, last 30-minute tick two days earlier) —
+the index had been calling a stopped machine a flaky cron. Name the cause, not
+the lateness.
+
+## Pitfall — a relay you did not test is not a relay that is down
+
+2026-12-17 and 12-18 both recorded "the SOCKS relay on `:1055` is not listening,
+so no HTTP probe was possible", and both were wrong: `tailscaled` was running
+with `--socks5-server=localhost:1055`, `ss` showed nothing because it cannot see
+the listener from this container, and `curl --socks5-hostname 127.0.0.1:1055
+https://omarchy.tail6ff78b.ts.net/api/status` answered on the first try. Two runs
+inherited a false blocker and wrote "unmeasured" into the index twice. Probe with
+the client you will actually use (a `/dev/tcp` test is refused by the cron
+approval policy, so skip it), and if the probe answers, re-measure rather than
+citing the previous run.
+
 ## Where the state lives
 
 `.system/` is **gitignored**. Queues, `continuity.md` and `injections.md` exist
