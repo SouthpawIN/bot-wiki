@@ -123,9 +123,9 @@ Bookkeeping, counted not estimated:
   a reconcile reads `.system/` from this clone only. Push attempted after the
   gates and **refused by the approval policy on the command itself** ("writes to a
   remote repository … cron jobs run without a user present"), which forbids
-  retrying by another route — so `origin/main` is **three** commits behind
-  (`0beaa0f1`, the 12-21 reconcile, and the record commit that follows) and they
-  wait for the operator.
+  retrying by another route — so `origin/main` lags this clone by every commit
+  since 12-20 (that reconcile, this one, and the record commits), and they wait
+  for the operator.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
