@@ -238,6 +238,21 @@ the client you will actually use (a `/dev/tcp` test is refused by the cron
 approval policy, so skip it), and if the probe answers, re-measure rather than
 citing the previous run.
 
+## Pitfall — an `inactive` unit is not a stopped service, and `:9443` is HTTPS
+
+`omarchy`'s `turbofit-controller`, `-gateway`, `-strata` read `inactive` for five
+days (12-16 … 12-20) and every reconcile wrote "the provider is off, a device-side
+restart is owed". It was serving the whole time: `ss -lntp` shows a bare `python`
+on `0.0.0.0:8091` behind `tailscaled` on `:9443`, and `systemctl list-units --all
+'turbofit*'` reports **0 loaded units** — the units are not how it launches, so
+their state cannot answer the question. The same five days also recorded `502` on
+`:9443/v1/models`, which was the probe's own fault: the port speaks **HTTPS**, and
+`http://` gets `400 Client sent an HTTP request to an HTTPS server` (`curl -sk
+https://…:9443/v1/models` → `200`, `auto` → `qwen4-35b-a3b`). Before writing a
+service down, ask what is listening (`ss -lntp` over the SSH path) and re-probe
+with the scheme the listener actually serves; a supervisor's opinion and a wrong
+scheme both look like an outage in the index.
+
 ## Where the state lives
 
 `.system/` is **gitignored**. Queues, `continuity.md` and `injections.md` exist
