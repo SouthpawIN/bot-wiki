@@ -121,8 +121,11 @@ Bookkeeping, counted not estimated:
   did not clear by itself. `~/work/agent-wiki` is **two** commits behind it
   (`11e99da7`, with one of those two also present on `origin/main`), which is why
   a reconcile reads `.system/` from this clone only. Push attempted after the
-  gates; how far `origin/main` lags is recorded only once that attempt's result is
-  known.
+  gates and **refused by the approval policy on the command itself** ("writes to a
+  remote repository … cron jobs run without a user present"), which forbids
+  retrying by another route — so `origin/main` is **three** commits behind
+  (`0beaa0f1`, the 12-21 reconcile, and the record commit that follows) and they
+  wait for the operator.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
