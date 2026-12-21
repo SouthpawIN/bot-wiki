@@ -1,7 +1,7 @@
 ---
 type: index
 title: Fleet
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [fleet, index]
 ---
 
@@ -12,7 +12,7 @@ they all run on. Status legend: `live` (running now), `seeding` (skills written,
 loops not yet armed), `blocked` (needs a human decision), `paused` (archived —
 kept, not deleted).
 
-Verified against every `bots/*/BOT.md` on 2026-12-20, mechanically; status and
+Verified against every `bots/*/BOT.md` on 2026-12-21, mechanically; status and
 live-loop count are read from each BOT.md's frontmatter and its own Loops table,
 and **Blocked on** compresses that bot's `## Needs from the operator`, never
 invents one. Ten rows against ten BOT.md files, all ten agree: 2 `live` at 1 loop
@@ -20,22 +20,28 @@ each, 7 `seeding` at 0, `ssi` `blocked` at 0. No BOT.md's status or Loops table
 has moved since 2026-12-16; the only BOT.md writes since then are `## Log` lines
 (bot-wiki and hermes, both 12-18), which no loader renders.
 
-**The mesh was re-measured today, and the `:1055` claim this file carried on 12-17
-and 12-18 was wrong — the SOCKS relay answers.** Through it, 2026-12-20 23:40:
-`https://omarchy.tail6ff78b.ts.net/` answers **302** (the web app is up, auth
-required) and `/api/status` reports Hermes **1.0.8+117** (`release_date
-2026.9.24`, up from 1.0.5) with `overall: degraded` — `gateway: ok` but `state:
-draining`, `dashboard: degraded` with 1 unhandled error, `storage` and `platforms`
-ok (1 configured, 1 connected). `:9443/v1/models` answers **502** and `:9444`
-**000**, and `root` over `omarchy-ssh` shows `turbofit-controller`,
-`turbofit-gateway` and `turbofit-strata` all **inactive** with `Result=success`:
-the same clean stop of 12-16 17:46, now four days old. So the authority's Hermes
-is fine and its TurboFit provider is off — restarting it is a device-side action,
-not a re-login. Tailnet roster as the daemon holds it: `omarchy` **active**,
-`christophers-macbook-pro` **idle, tx 1512 rx 468** (signed in),
-`pixel-fold` offline **6 d**, `surface-duo-2` offline 4 d, `chriss-s10` 40 d,
-`pixel-fold-1` listed with no reason, `hermes-vps` offline (retired). The daemon
-also warns it cannot reach the coordination server, so the roster may lag.
+**The mesh was re-measured today and yesterday's `502` is wrong — the TurboFit
+provider is serving.** Through the SOCKS relay at 06:05, 2026-12-21:
+`https://omarchy.tail6ff78b.ts.net/` answers **302** (web app up, auth required)
+and `/api/status` reports Hermes **1.0.8+117** (`release_date 2026.9.24`) with
+`gateway_running: true`, `gateway_state: running` and `components.gateway:
+ok/running` — the `draining` flag the 12-18 and 12-20 runs carried is gone;
+`dashboard` is still `degraded` with 1 unhandled error, `storage` `ok`.
+`:9443/v1/models` answers **200 over HTTPS** and lists the TurboFit models
+(`auto` → `qwen4-35b-a3b`, 1,048,576 ctx, `freshness.stale: true`,
+`residency: unknown`). On omarchy, `ss -lntp` shows a bare `python` (pid 1560) on
+`0.0.0.0:8091` and `tailscaled` on `100.68.42.68%tailscale0:9443`, while
+`systemctl list-units --all 'turbofit*'` reports **0 loaded units** — so the
+three `--user` units reading `inactive` is a fact about how the gateway is
+launched, not about whether it runs; the 12-20 `502` was most likely the same
+plain-HTTP probe against an HTTPS port — the probe now answers `400 Client sent
+an HTTP request to an HTTPS server` — not a stopped service. **The mesh has no
+open fault**: what remains is
+Mesh's own stale `## Needs` paragraph. Roster as the daemon holds it: `omarchy`
+**active** (direct `169.150.154.186`, tx 18500 rx 35388), `christophers-macbook-pro`
+up and idle, `pixel-fold-1` up, `hermes-vps` up (`100.110.215.46` — this
+container's own node, signed back in on the 05:41 boot), `pixel-fold` offline
+**7 d**, `surface-duo-2` offline 4 d, `chriss-s10` 41 d.
 
 Bookkeeping, counted not estimated:
 
@@ -50,14 +56,16 @@ Bookkeeping, counted not estimated:
   `profiles/<slug>/cron/` holds a job definition, so the fleet still has exactly
   two autonomous runners. A loop whose BOT.md says `live` with no job behind it
   is an index bug.
-- **The two missing slots are a stopped box, not a skipped job.** `uptime -s`
-  reads **2026-12-20 23:17**, and `model-archive-watch`'s last tick was
-  **12-18T23:46**, so this container was down for roughly 48 h. Both runners'
-  stamps agree: `fleet-reconcile` `last_run_at 12-18T18:25` (`ok`) with
-  `next_run_at` already **12-21T06:00**, `mesh-health` `12-18T18:33` due
-  `12-21T06:30` — 12-19 and 12-20 06:00 had no scheduler to fire them. The
-  earlier "fifth consecutive missed slot" bullet read the stamps right and the
-  cause wrong: a lost day here is a container that was not running.
+- **The schedule held; what failed is a bot run, not the clock.** `uptime -s` reads
+  **2026-12-21 05:41**, so this container cycled again overnight and the 06:00
+  slot fired on time. Both runners' 12-20 stamps are the catch-ups 26 minutes
+  after the previous 23:17 boot: `fleet-reconcile` `last_run_at 12-20T23:43` `ok`,
+  `mesh-health` `12-20T23:44` **`error`** — its output ends in a provider
+  `RuntimeError: HTTP 400 — Error response` from the agent call, not a mesh fault
+  (the mesh answered fine 20 minutes later). `mesh-health`'s next run is
+  `12-21T06:30`, so whether that 400 was a one-off is answerable today, not now.
+  Read the stamps against the calendar before writing "the loops fired"; read the
+  output before writing "the loop is broken".
 - **45 skills on disk** (`bots/*/skills/*/SKILL.md`, 43 bot + 2 fleet): 35 named
   in their owner's Skills table, 2 fleet skills under `bots/_fleet/skills`
   (`sovthpaw-voice`, `wifi-scanner-control`), and **8** reachable by path but
@@ -79,46 +87,54 @@ Bookkeeping, counted not estimated:
   `turbofit:pin-drift`, `turbofit:release-gate`'s tag hook); **7 arming rows**
   (`turbofit:artifact-audit-arm`, `kart-racer:roster-sync-arm`,
   `ai-daw:engine-watch-arm`, `ssi:deadline-watch-arm` and `ssi`'s
-  `deadline-watch`, `resume:metrics-sweep-arm`, `youtube:weekly-cut`, which is
-  also blocked on material — there is no `/opt/data/media/` on this box at all).
-  This loop arms nothing, spends nothing, and sends nothing external.
+  `deadline-watch`, `resume:metrics-sweep-arm`, `youtube:weekly-cut` — that one
+  is "arm after one manual render passes" and this run did **not** manufacture
+  the render: there is no `/opt/data/media/` on this box, and Cutroom's own
+  `continuity.md` says segmentation "must be calibrated on one real session
+  rather than synthetic audio", so a synthetic render would be a green line that
+  proves nothing). This loop arms nothing, spends nothing, and sends nothing
+  external.
 - **Nothing was claimable this run, and the reason is a class, not a sentence:**
   each of the 26 rows resolves to a hand this loop does not have — an operator
   answer, a device, a credential, an order, source material, another bot's
   `BOT.md`, a repo outside this one, or a `cronjob_manage` arm. Re-probed today
   rather than inherited: `command -v xurl` still finds no CLI, `/opt/data/private/`
-  still absent and `/opt/data/.hermes/private/` still holds only `resume`, and
-  `bots/ssi/.system/` still has no `cases/`. They are grouped by who can act in
-  `bots/_fleet/owner-worklist.md`, regenerated today with the literal edit for
-  each owner row.
+  still absent and `/opt/data/.hermes/private/` still holds only `resume`,
+  `bots/ssi/.system/` still has no `cases/`, `SouthpawIN/turbofit` `main` is still
+  `50a81f49` (12-08) and `SouthpawIN/nous-racers` `master` still `e8bb05a3`
+  (11-16, 13 files, no `ItemDefinition.cs`). They are grouped by who can act in
+  `bots/_fleet/owner-worklist.md`, with the literal edit for each owner row.
+  The one thing that *was* wrong was this file: the mesh fault it carried since
+  12-16 is gone, and the correction is above.
 - **Publish is fresh in both roots.** A fresh render (`tools/publish_skills.py .`
-  into a scratch home) byte-diffed today against `/opt/data/skills/bots` and
-  `/opt/data/.hermes/skills/bots`: identical in both, except an owner-added
-  `references/` directory under `pocketshop` in the first root. No republish owed.
+  into `/opt/data/cache/scratch/pub-1221`) byte-diffed today against
+  `/opt/data/skills/bots` and `/opt/data/.hermes/skills/bots`: identical in both,
+  except an owner-added `references/` directory under `pocketshop` in the first
+  root. No republish owed — no BOT.md mission or Needs line moved, only `## Log`.
 - **Gates green at this commit:** `verify_bots.py` 10 bots / 45 skills / 14 loops
-  / 0 problems, `senter_agent . --json` parses (105 documents, 106 proposals),
-  `pytest` 264 passed / 5 skipped in 131 s, privacy gate PASS on the staged set. The
-  bot-wiki log line carries the same counts.
-- **`origin/main` is in sync at arrival, and this run's own push was refused.** After
-  the 12-18 push landed, `git rev-list --count origin/main..HEAD` and
-  `HEAD..origin/main` both read **0** on 12-20 before this run's own edit; the
-  eleven-commit backlog recorded on 12-17 is gone. This run's commit
-  was attempted and **blocked by the approval policy on the command
-  itself** ("writes to a remote repository … cron jobs run without a user
-  present"), which forbids retrying by another route — so exactly one commit
-  waits for the operator and `origin/main` is one behind until it lands.
+  / 0 problems, `senter_agent . --json` parses, `pytest` 264 passed / 5 skipped in
+  16 s, privacy gate PASS on the staged set. The bot-wiki log line carries the same
+  counts.
+- **One commit was unpushed at arrival, and this run attempts the push again.**
+  `0beaa0f1` (the 12-20 reconcile) was still local: `git rev-list --count
+  origin/main..HEAD` read **1**, `HEAD..origin/main` **0**, so the 12-20 refusal
+  did not clear by itself. `~/work/agent-wiki` is **two** commits behind it
+  (`11e99da7`, with one of those two also present on `origin/main`), which is why
+  a reconcile reads `.system/` from this clone only. Push attempted after the
+  gates; how far `origin/main` lags is recorded only once that attempt's result is
+  known.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
 | [[bots/bot-wiki/BOT\|bot-wiki]] | Klerik | the method itself | live | 1 | approve arming turbofit's `artifact-audit` at Monday 07:00 — the last step before TurboSouth can be `live` |
-| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its stated Needs — which devices are on the tailnet, phone OS, whether the MacBook keeps a local TurboFit node — are all answered in `devices/_mesh.md` (phone is `pixel-fold` on GrapheneOS, MacBook is a signed-in node), so this row is owed a rewrite (`hermes:needs-vs-record`); the live fault is device-side: `omarchy`'s TurboFit units are `inactive` (`Result=success`, stopped 12-16 17:46) and `:9443/v1/models` answers **502**, while its Hermes 1.0.8 answers `/api/status` `degraded` |
+| [[bots/hermes/BOT\|hermes]] | Mesh | one Hermes across devices | live | 1 | its stated Needs — is the phone iOS or Android, should the MacBook keep its local TurboFit node, which devices are on the tailnet — are all answered in `devices/_mesh.md` (phone is `pixel-fold` on GrapheneOS, the MacBook **is** a signed-in node), so this row is owed a rewrite (`hermes:needs-vs-record`). The mesh itself has no open fault, re-measured 2026-12-21: `/api/status` gateway `running`, `:9443/v1/models` **200** over HTTPS, MacBook and `omarchy` up; only `pixel-fold` is dark (offline 7 d) |
 | [[bots/turbofit/BOT\|turbofit]] | TurboSouth | TurboFit local inference + fit matrix | seeding | 0 | Darwin 125.3 GiB download decision; Arete on the unified ladder; an 8 GB card for the smoke test — repo `main` HEAD `50a81f49` (12-08) repointed 14 dead pins and audits 86/86 healthy, but carries no `stale` flag on the 3 re-uploaded sets |
 | [[bots/pocketshop/BOT\|pocketshop]] | Binder | MTG card flipping | seeding | 0 | printer IP; eBay token; fee + restock limits; an EV source — MTGStocks publishes box prices, not box EV |
 | [[bots/youtube/BOT\|youtube]] | Cutroom | Discord rants → YouTube | seeding | 0 | OBS output path (the ingest now takes any directory, and there is no `/opt/data/media/` here yet, so this gates the arm and one input, not the work); a 30-minute sample; channel identity |
 | [[bots/ai-daw/BOT\|ai-daw]] | Riff | music generation plugin | seeding | 0 | GPU host for ACE-Step; plugin vs existing DAW UI |
-| [[bots/anser/BOT\|anser]] | Anser | mod answer bot | seeding | 0 | X read credentials (`xurl` absent, re-probed 2026-12-20); channel list + mention policy |
-| [[bots/kart-racer/BOT\|kart-racer]] | Apex | **Nous Racers** — Unity kart racer | seeding | 0 | repo visibility; Unity version; a controller to tune deadzones — and a compile gap the record does not name: `ItemBox.cs` returns `ItemDefinition`, which no file defines (tree re-read 2026-12-20: 13 files at `e8bb05a3` (11-16), still no `ItemDefinition.cs`, no `Assets/Scenes/`) |
-| [[bots/ssi/BOT\|ssi]] | Beacon | benefits paperwork (two-layer: public template + private profile) | blocked | 0 | private profile not yet created (43 days); documents in hand; any active denial — `appeal-packet` no longer waits on the first one |
+| [[bots/anser/BOT\|anser]] | Anser | mod answer bot | seeding | 0 | X read credentials (`xurl` absent, re-probed 2026-12-21); channel list + mention policy |
+| [[bots/kart-racer/BOT\|kart-racer]] | Apex | **Nous Racers** — Unity kart racer | seeding | 0 | repo visibility; Unity version; a controller to tune deadzones — and a compile gap the record does not name: `ItemBox.cs` returns `ItemDefinition`, which no file defines (tree re-read 2026-12-21: 13 files at `e8bb05a3` (11-16), still no `ItemDefinition.cs`, no `Assets/Scenes/`) |
+| [[bots/ssi/BOT\|ssi]] | Beacon | benefits paperwork (two-layer: public template + private profile) | blocked | 0 | private profile not yet created (44 days); documents in hand; any active denial — `appeal-packet` no longer waits on the first one |
 | [[bots/resume/BOT\|resume]] | Folio | one client's résumé: ledger, rewrite, tailoring | seeding | 0 | profile shape unconfirmed; `metrics-sweep` run by hand 2026-12-14 and only its arm is left; one-page default undecided |
 
 ## What is built, not just specified
@@ -126,7 +142,7 @@ Bookkeeping, counted not estimated:
 | Bot | Working artifact | Proof |
 |---|---|---|
 | bot-wiki | `scripts/verify_bots.py`, `tools/publish_skills.py`, `fleet-reconcile` cron; `bot-archive` for the lifecycle's other end | 10 bot loaders + the shared `sovthpaw-voice` and `wifi-scanner-control` skills; `bot-reconcile`, `bot-authoring`, `bot-promote`, `bot-archive` all written; loaders byte-identical to a fresh render in both roots (12-20) |
-| hermes | the web app and the TurboFit gateway served from the **authority** `omarchy` (443 → `127.0.0.1:9119`, 9443 → `8091`, 9444 → `9127`); `macbook-pro` federated as a TurboFit node; 9 bot profiles | `devices/_mesh.md`; `mesh-health` armed 06:30 — re-probed 2026-12-20 over the SOCKS relay: `/` **302**, `/api/status` Hermes **1.0.8+117** `overall: degraded` (`gateway` ok but `draining`, `dashboard` degraded, 1 unhandled error), `:9443/v1/models` **502** because omarchy's three `turbofit-*` user units are `inactive` (`Result=success`); MacBook signed in, `pixel-fold` offline 6 d |
+| hermes | the web app and the TurboFit gateway served from the **authority** `omarchy` (443 → `127.0.0.1:9119`, 9443 → `8091`, 9444 → `9127`); `macbook-pro` federated as a TurboFit node; 9 bot profiles | `devices/_mesh.md`; `mesh-health` armed 06:30 — re-probed 2026-12-21 over the SOCKS relay: `/` **302**, `/api/status` Hermes **1.0.8+117** with `gateway_running: true` / `gateway_state: running` (`dashboard` still degraded, 1 unhandled error), `:9443/v1/models` **200** over HTTPS listing `auto` → `qwen4-35b-a3b`; omarchy serves it as a bare `python` on `:8091` behind `tailscale serve`, so `systemctl` shows **0** `turbofit*` units — the 12-16 "stopped stack" was a unit check, not a stopped provider. `mesh-health`'s own 12-20 23:44 run died on a provider HTTP 400. MacBook and `pixel-fold-1` up, `pixel-fold` offline 7 d |
 | turbofit | 62 catalog variants + recipes + manifest + matrix; `release-gate` specs campaign coverage; `artifact-audit` run by hand 2026-11-27 | [PR #51](https://github.com/SouthpawIN/turbofit/pull/51), 936 tests pass; the 1,165-cell campaign is the evidence ledger for every `measured` rung; the audit checked all 30 catalog sources into `bots/turbofit/.system/last-audit.md`; repo `main` HEAD `50a81f49` (12-08) is unchanged today and reports 86/86 healthy via `scripts/audit-catalog-sources`, with `references/model-catalog.json` (51,463 bytes, `sha 9b1a0e694c`) still carrying **zero** `stale` flags |
 | pocketshop | `restock_math.py` + `trading_gate.py` decision math; `ev_ingest.py` — a dated EV export (JSON or CSV) into `restock_math.Candidate`s, 30-day and band rules in code; `savings-markets` skill | 46 tests in `bots/pocketshop/tests/` (35 + 11 new); [PR #2](https://github.com/SouthpawIN/pocket-shop/pull/2) for the original EV path; `ev_ingest` proven 2026-12-13 on synthetic exports — sorted candidates, byte-identical repeat, and five refusals that write nothing |
 | youtube | `scripts/cutroom.py` render + package; `scripts/ingest.py` — the loop's missing ingest (`nightly-ingest` step 1): content-hash dedupe, stream-copy remux, ledger, 40 GiB floor; `skills/broll-library` | 36 tests (27 + 9 ingest); ingest proven 2026-12-18 on synthetic clips — repeat run byte-identical (`ingest_ledger.json` `sha256 799156c5…`), a renamed re-copy counted `already_ingested` not a second session, and five refusals that write nothing (zero-byte 4, text-as-`.mp4` 4, missing dir 3, unreadable ledger 3, under-floor 5), report at `bots/youtube/.system/last-ingest.md`; broll-library proven 2026-12-12 (index and insets byte-identical, four refusals) |
@@ -154,9 +170,12 @@ Bookkeeping, counted not estimated:
   `resume:metrics-sweep` (12-14), `kart-racer:item-system` (12-15) — then
   12-16 and 12-17 claimed nothing, **12-18 closed `youtube:nightly-ingest`**
   (the ingest existed as no code at all, not a missing credential), and
-  **12-20 claimed nothing**: all 26 rows were re-read row by row against what
-  their artifact must *assert*, and each one still needs a hand outside this
-  loop.
+  **12-20 and 12-21 claimed nothing**: all 26 rows were re-read row by row
+  against what their artifact must *assert*, and each one still needs a hand
+  outside this loop. `youtube:weekly-cut` was the closest call on 12-21 and was
+  left `[ ]` on the bot's own words: its manual render has to be a real session
+  (`continuity.md`: calibration "on one real session rather than synthetic
+  audio"), and there is no recording on this box.
 - **A test found what reading did not: the ledger's own counts.** Running
   `metrics-sweep` scored Uber `1/3` quantified — as the ledger's Roles table does
   — but no Uber bullet carries a digit; the only "number" in that role is the
@@ -170,22 +189,25 @@ Bookkeeping, counted not estimated:
   loop's to move: `topics/turbofit/catalog-configuration-checklist.md` (a
   turbofit benchmark campaign page, dated November) sits outside `bots/`, so the
   git contract leaves it alone — noted, not deleted and not committed.
-- **`ssi` is 43 days `blocked`** (seeded 2026-11-07) with no human reply, so the
+- **`ssi` is 44 days `blocked`** (seeded 2026-11-07) with no human reply, so the
   14-day demote-to-`paused` rule is long overdue. The row is Beacon's BOT.md,
   which only its owner edits, so the demotion stays a one-line owner edit;
   `bot-archive` carries the exact four lines it touches and the unpause ask, so
   the pause and the ask cannot drift apart. Said once, not nightly.
-- **`hermes` moved its authority and not its Needs.** The record says `omarchy`
-  is the authority (`https://omarchy.tail6ff78b.ts.net/`, gateway `:9443` → 8091,
-  `hermes-vps` retired and offline), yet the BOT.md `## Needs from the operator`
-  still asks which devices are on the tailnet, which phone OS, and whether the
-  MacBook keeps a local TurboFit node role — all three answered in
-  `devices/_mesh.md` (the MacBook *is* a signed-in node; the phone is
-  `pixel-fold`, signed in 2026-12-01, now offline 6 d). What is actually down is
-  `omarchy`'s TurboFit stack, `inactive` since 12-16 17:46:26 (`:9443/v1/models`
-  **502**, re-measured 12-20), and restarting it is a device-side action. Filed
-  as `hermes:needs-vs-record`; owner edit. The 19-day `443 → 127.0.0.1:8788`
-  finding is **moot, not fixed** — the box it was recorded on is retired.
+- **`hermes` moved its authority and not its Needs, and the fault this file
+  carried for five days was a probe error.** The record says `omarchy` is the
+  authority (`https://omarchy.tail6ff78b.ts.net/`, gateway `:9443` → 8091), yet
+  the BOT.md `## Needs from the operator` still asks which devices are on the
+  tailnet, which phone OS, and whether the MacBook keeps a local TurboFit node
+  role — all three answered in `devices/_mesh.md` (the MacBook *is* a signed-in
+  node; the phone is `pixel-fold`, offline 7 d). The TurboFit stack is **not**
+  down: `:9443/v1/models` answers **200** over HTTPS with `auto` →
+  `qwen4-35b-a3b`, served by a bare `python` on `:8091` behind `tailscale serve`
+  (0 `turbofit*` systemd units exist at all), so 12-16's "inactive, `Result=
+  success`" and 12-20's `502` measured the supervisor and a plain-HTTP request
+  against an HTTPS port, not the provider. Filed as `hermes:needs-vs-record`;
+  owner edit. The 19-day `443 → 127.0.0.1:8788` finding is **moot, not fixed** —
+  the box it was recorded on is retired.
 - **`kart-racer` index truth is behind its repos.** The game repo was renamed
   `SouthpawIN/nrcu-kart` → `SouthpawIN/nous-racers` while its BOT.md `repos:`
   frontmatter still says `nrcu-kart`, and its Needs still asks for a Unity
@@ -193,7 +215,7 @@ Bookkeeping, counted not estimated:
   `6000.0.32f1`. The roster is stale in one visible place (`turbo-fit` display
   still `Turbo Fit / Sovthpaw`; upstream made **Sovthpaw** primary on
   `2026-11-17`), **0 of 35 portrait files exist in the repo**, and the tree read
-  on 2026-12-20 is still 13 files at `e8bb05a3` with no `Assets/Scenes/` — so
+  on 2026-12-21 is still 13 files at `e8bb05a3` with no `Assets/Scenes/` — so
   there is no cup to hang items on yet. Owner edits, staged in
   `.system/last-roster-sync.md`.
 - **`pocketshop`'s EV loop was blocked on a fiction.** `ev-discovery` step 1 says
@@ -252,19 +274,19 @@ Bookkeeping, counted not estimated:
 
 - `hermes` (Mesh) must land before `anser` and `ssi` are pleasant: both want to
   be reachable from the phone. That is one device — `pixel-fold`, signed in
-  2026-12-01, offline **6 d** on 2026-12-20 (`pixel-fold-1` is listed and up).
+  2026-12-01, offline **7 d** on 2026-12-21 (`pixel-fold-1` is listed and up).
 - `pocketshop` and `ssi` share one physical asset: the Wi-Fi printer/scanner.
   `pocketshop` gets it for card flatbeds, `ssi` for documents. Neither may
   reconfigure it without telling the other (queue item in both). The runtime
   contract between them is `bots/_fleet/skills/wifi-scanner-control`.
 - `turbofit` computes the local hardware budget that `ai-daw` and `youtube` want
   for local inference. TurboSouth publishes the matrix; the other two read it.
-  `omarchy` (2× RTX 3090) is the host — `:8091/v1/models` answered **200** on
-  12-16, but its `turbofit-*` units have been `inactive` since 12-16 17:46 and
-  `:9443/v1/models` answers **502** (re-measured 12-20) until they are
-  restarted; `christophers-macbook-pro` is signed in but is not serving a
-  gateway — which answers Riff's "where does the GPU live" in practice (the
-  3090 box), and the row still wants it written down.
+  `omarchy` (2× RTX 3090) is the host and is **serving**: `:9443/v1/models`
+  answers **200** over HTTPS (re-measured 2026-12-21), `auto` →
+  `qwen4-35b-a3b`, though its model metadata is `freshness.stale: true` with
+  `residency: unknown`; `christophers-macbook-pro` is signed in but is not
+  serving a gateway — which answers Riff's "where does the GPU live" in practice
+  (the 3090 box), and the row still wants it written down.
 - `resume` feeds nothing and is fed by nothing: one client, one private profile,
   two skills that read the ledger (`role-tailor`, `interview-prep`) and one
   read-only sweep (`metrics-sweep`). Its only cross-bot surface is the
