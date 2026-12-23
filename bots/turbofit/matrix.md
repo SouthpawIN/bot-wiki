@@ -1,7 +1,7 @@
 ---
 type: matrix
 title: Model × hardware matrix
-updated: 2026-11-07
+updated: 2026-12-23
 source: measured from Hugging Face file trees via /api/models/<repo>/tree/main?recursive=true
 tags: [turbofit, matrix, models, hardware]
 ---
@@ -92,3 +92,38 @@ Two operational facts worth keeping:
    expert streaming, which trades VRAM for host RAM and bandwidth. Those two
    rows must carry a `requires: strata-stream` field so the fit checker does not
    refuse them on physics that no longer apply.
+
+
+## 2026-12-23 — GSQ-RCO, best-GGUF and abliterated roster delta
+
+Eighteen variants were added to `references/model-catalog.json` (86 → 104 variants,
+300 → 354 matrix rows). Every quant was taken from the model card, not guessed, and
+none is a ladder promotion — the band defaults in `allowed_lineup.py` did not move.
+
+| Family | Added variant | Source repo (pinned) | Why this quant (from the card) |
+|---|---|---|---|
+| Qwen 4 35B-A3B | GSQ-RCO Q3_K | `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` | card: "We mainly recommend Q3_K"; 15.47 GiB |
+| Qwen 4 35B-A3B | Abliterated GSQ-RCO IQ3_S | `SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF` | IQ3_S is the higher-fidelity tier; IQ3_XXS ~16 GB first try, IQ2_S 12 GB |
+| Inkling 2 Mini | GSQ-RCO IQ3_S | `ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF` | card: IQ3_S "Recommended; closest to the base model" (10.64 GiB) |
+| Inkling 2 Mini | Abliterated GSQ-RCO IQ3_S | `huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF` | GSQ-RCO IQ3_S matches the base recommendation |
+| GLM 5.3 Flash | GSQ-RCO 3.5bit | `pfeifferj/GLM-5.3-Flash-GSQ-RCO-GGUF` | card: 3.5bit = "Better perplexity of the two" (127.66 GiB) |
+| GLM 5.3 Flash | Abliterated UD-Q4_K_XL | `huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF` | card's llama-cli example build |
+| DeepSeek V4.1 Flash 1017 | Coder GSQ-RCO IQ2_XXS | `ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF` | only Coder quant in the repo (67.17 GiB) |
+| DeepSeek V4.1 Flash 1017 | Abliterated UD-IQ1_M | `huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF` | hull abliterated series: the only two quant series are UD-IQ1_S / UD-IQ1_M; IQ1_M is the higher-fidelity |
+| DeepSeek V4.1 Flash 1017 | Uncensored GSQ-RCO IQ2_XXS | `AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF` | card table: IQ2_XXS MMLU 82.8 at p=0.27, the best-preserved uncensored rung |
+| Qwen 3.8 27B | Abliterated GSQ-RCO IQ3_S (+MTP) | `huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF` | matches the existing GSQ-RCO IQ3_S entry; mtp sidecar shipped |
+| Arete 27B | GSQ-RCO IQ3_S | `UraionLabs/Arete-27B-GSQ-RCO-GGUF` | card ⭐ = IQ3_S ("Closest to Q8_0; fits 16 GB") |
+| Nanbeige 4.3 33B | Heretic GSQ-RCO IQ3_M | `Luni/Nanbeige-4.3-33B-Heretic-GSQ-RCO-GGUF` | card: IQ3_M "Recommended Flagship GSQ-RCO" |
+| LFM2.5 24B-A2B | Uncensored GSQ-RCO IQ3_XS | `abenzerps/LFM2.5-24B-A2B-Uncensored-GSQ-RCO-GGUF` | card: IQ3_XS (Recommended) — "Optimal Pareto sweet spot" |
+| LFM3 Omni 2B | Abliterated Q4_K_M | `mradermacher/LFM3-Omni-2B-abliterated-GGUF` | card: Q4_K_M "fast, recommended" |
+| Qwen 3.5 35B-A3B | Abliterated Q4_K_M | `mradermacher/Huihui-Qwen3.5-35B-A3B-abliterated-GGUF` | card: Q4_K_M "fast, recommended" |
+| Laguna S2.1 | Abliterated Q4_K | `huihui-ai/Huihui-Laguna-S-2.1-abliterated-GGUF` | card's llama-cli / ds4 example |
+| GLM 5.2 | Abliterated UD-IQ1_M | `huihui-ai/Huihui-GLM-5.2-abliterated-GGUF` | card's merge/run command |
+| Ternary Bonsai 2 27B | Abliterated v2 PQ2_0 (MTP) | `BoldingBuilds/Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP-GGUF` | v2 card: StrongReject 0.941, MTP ~40% faster |
+
+Families with no GSQ-RCO repo keep their GGUF entries (Flint, Qwen 3.6/3.5, MiniMax M3,
+Nemotron Bolt 74B, GLM 5.2, Cyber-Tiel, Maple). Darwin 180B's only GSQ-RCO
+(`zacaj/Darwin-180B-RSI-R3-GSQ-RCO-IQ3_XXS`) is an R3 checkpoint — a different
+generation from the RSI entry — so it was not added as a like-for-like quant.
+Abliterated coverage: Arete (Uncensored V2), Flint, Nemotron Bolt, Qwen 3.6,
+LFM2.5 (Uncensored) and Qwen 3.8 Flash Next (SC117) already existed.

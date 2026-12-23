@@ -23,7 +23,21 @@ Because "will this fit my machine" is the question TurboFit exists to answer,
 TurboSouth also owns the model × hardware matrix, keeps both fit ladders honest,
 and keeps every measurement it publishes in Hermes Index terms.
 
-**Interface.** `skill: turbofit` — four skills, plus `matrix.md` as the data of record.
+**Interface.** `skill: turbofit` — six skills, plus `matrix.md` as the data of record.
+
+**What TurboFit is today (2026-12-23).** A multi-engine coordinator, not a llama.cpp
+wrapper: one catalog, one fit ladder, one gateway, and whichever runtime serves the
+checkpoint — llama.cpp (CUDA/ROCm/Metal/CPU), Strata (SSD expert streaming, Maya packs,
+Inkling SQ packs, GLM/DeepSeek/Qwen large lanes), vLLM (Inkling 2 Small, DGX Spark
+swarms), and Basalt. `docs/GOALS.md` is the canonical statement of the goal (v0.3).
+Placement is a policy, enforced in code: `placement.py` picks the first rung that fits
+(resident VRAM > resident unified > hybrid RAM > RAM only > stream VRAM > disk CPU) and
+`assert_residency_first()` refuses a streaming rung when a resident one would fit. The
+64K context floor is universal and the ladder above it (64K→128K→256K→1M) is proven per
+tier. Qwen4-35B-A3B is the preferred main for every rung up to DeepSeek; Maple
+20B-A1B is the only auxiliary on every rung and never touches VRAM. Every catalog
+variant is pinned to a 40-hex revision, and the catalog's two ladders plus the
+configuration matrix are generated from JSON, never hand-edited.
 
 ## The five requirements
 
@@ -89,7 +103,7 @@ and keeps every measurement it publishes in Hermes Index terms.
   fail closed when no local route is viable. No hosted fallback, ever.
 - [[bots/turbofit/benchmark-campaign|benchmark-campaign]] — the 2,340-line
   success-index matrix (model × drafter × context) that the ladder must satisfy.
-- `references/model-catalog.json` (62 variants today) and `references/fit-lists.json`.
+- `references/model-catalog.json` (104 variants today, 24 families) and `references/fit-lists.json`.
 - `src/turbofit_runtime/model_catalog.py` (`CATALOG_SCHEMA turbofit.model-catalog/v2`),
   `fit_ladders.py`, `fit_check.py`, `hermes_fit.py`.
 - `bots/turbofit/matrix.md` — the human-readable matrix derived from the JSON.
@@ -139,6 +153,8 @@ and keeps every measurement it publishes in Hermes Index terms.
 | [[bots/turbofit/skills/model-matrix-add/SKILL]] | adding or re-quantizing any model | written |
 | [[bots/turbofit/skills/fit-list-sync/SKILL]] | whenever a catalog variant changes | written |
 | [[bots/turbofit/skills/artifact-audit/SKILL]] | weekly drift check | written |
+| [[bots/turbofit/skills/benchmark-rung/SKILL]] | writing a `measured` block from a campaign evidence bundle | written |
+| [[bots/turbofit/skills/peer-discovery/SKILL]] | a second TurboFit node's models as peer routes | written |
 
 ## Loops
 
@@ -166,7 +182,10 @@ and keeps every measurement it publishes in Hermes Index terms.
 - **Darwin 180B**: the benchmark repo ships safetensors only, but a community
   mixed quant exists at **125.3 GiB** (`Baekpica/...Mixed-Quant-GGUF`) and is
   already wired in Strata. Confirm a 125 GiB download is acceptable; there is
-  nothing to convert.
+  nothing to convert. The only GSQ-RCO build on the Hub is
+  `zacaj/Darwin-180B-RSI-R3-GSQ-RCO-IQ3_XXS` (R3, ~70.6 GiB) — a different
+  checkpoint generation from the RSI entry, so it was left out of the roster
+  rather than conflated with it.
 - **Unified + dense**: Arete is now offered on the unified ladder as an explicit
   `dense-exception` option. Say if you want it removed, or promoted past the MoE
   default (it will be slower).
@@ -179,6 +198,7 @@ and keeps every measurement it publishes in Hermes Index terms.
 - 2026-11-07 — renamed from Fitment to TurboSouth; mission realigned with the TurboSouth support project (install → verify → upstream PR).
 - 2026-11-07 — seven-model matrix implemented: 10 catalog variants + recipes + manifest + regenerated matrix in `turbofit` PR #51; 935 tests pass. Ladder promotion still needs benchmarks.
 - 2026-11-16 — brief coverage: mission reframed as the local-inference provider with the five requirements written out (scan+recommend from our benchmarks, install+configure for Hermes verified by completion, peer discovery, memory yield/heal, Hermes Index submission). Added the Hermes Index status block: Hermes-suite only (Hermes Bench, TerminalBench 4, TerminalBench Science, SkillsBench), deep-swe/agentic-pair retired, no measurement means no index and reads "no measurements yet", suites reported N/4, Hermes Bench internal-only. Matrix loop unchanged.
+- 2026-12-23 — merged 11 community PRs into TurboFit (tests/registration heal, typed `poll`/`spec_draft_poll` overrides, pre-spawn VRAM admission, reasoning-effort strip, port-only `/props` context, Windows custom alias route, Strata Vulkan vendor gate, hardware-fingerprint cache + `/turbofit rescan`, dashboard honest-telemetry, VRAM tolerance, Windows AMD pressure); 11 PRs green against the local suite. Added 18 GSQ-RCO / best-GGUF / abliterated roster variants from their model cards (Qwen4, Inkling 2 Mini, GLM 5.3 Flash, DeepSeek V4.1 Flash Coder/Abliterated/Uncensored, Qwen 3.8 27B abliterated, Arete GSQ-RCO, Nanbeige Heretic, LFM2.5 GSQ-RCO, LFM3 Omni abliterated, Qwen 3.5 abliterated, Laguna abliterated, GLM 5.2 abliterated, Ternary Bonsai 2 abliterated) — catalog 104 variants / 354 rows; manifest, footprints, tournaments regenerated. Updated BOT.md engineering picture to the current multi-engine Strata/vLLM/Basalt + placement-policy reality.
 
 ## Strata for every MoE, and SSD streaming as the default trick (2026-11-18)
 
