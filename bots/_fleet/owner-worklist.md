@@ -1,7 +1,7 @@
 ---
 type: worklist
 title: Owner worklist
-updated: 2026-12-22
+updated: 2026-12-23
 tags: [fleet, queue, worklist]
 ---
 
@@ -13,12 +13,15 @@ when it is a blocked one: every open row needs a hand this loop does not have �
 the operator's, or the owning bot's `BOT.md`. Grouped by who can act.
 Regenerated each reconcile.
 
-Counts on 2026-12-22: **26 open** — 13 operator-gated, 6 owner edits in another
-bot's lane or another repo, 7 arming rows. Unchanged from 12-20 and 12-21:
+Counts on 2026-12-23: **26 open** — 13 operator-gated, 6 owner edits in another
+bot's lane or another repo, 7 arming rows. Unchanged from 12-20 through 12-22:
 nothing was closed and nothing was filed, because **every row resolves to a hand
-this loop does not have**. That is the third consecutive no-claim run (12-18 closed
-`youtube:nightly-ingest`), and the honest reading is not "the queue is clean" but
-"the queue is all operator": no row's artifact is a file this clone may write.
+this loop does not have**. That is the fourth consecutive no-claim run (12-18
+closed `youtube:nightly-ingest`), and the honest reading is not "the queue is
+clean" but "the queue is all operator": no row's artifact is a file this clone
+may write. One row got *closer* without closing — TurboSouth's own 2026-12-23
+owner edit (`cab66d27`) declared `benchmark-rung` and `peer-discovery` in its
+Skills table, so `skills-declare-orphans` is six skills, not eight.
 The one row that reads claimable — `youtube:weekly-cut`, "arm after one manual
 render" — is not: Cutroom's `continuity.md` requires calibration "on one real
 session rather than synthetic audio", so a synthetic render would be a green line
@@ -30,21 +33,23 @@ CLI and neither private root holds X material; `/opt/data/private/` does not
 exist and `/opt/data/.hermes/private/` holds only `resume`; `bots/ssi/.system/`
 still has no `cases/`; the GitHub tree API on `nous-racers` lists **13 files** at
 `e8bb05a3` (11-16) with no `ItemDefinition.cs` and no `Assets/Scenes/`;
-`references/model-catalog.json` at turbofit's `main` HEAD `50a81f49` (12-08) is
-unchanged (51,463 bytes) and carries **zero** `stale` flags, though that commit
-did repoint 14 dead pins (86/86 healthy by its own audit); there is no
+`references/model-catalog.json` at turbofit's `main` HEAD `75628d18` (12-23) is
+now **104 models** (64,040 bytes) and still carries **zero** `stale` flags, with
+the pins on MiniMax-M3 / Laguna-S-2.1 / GLM-5.3-Maya / Inkling-2-Mini unchanged
+from `50a81f49`, so `turbofit:pin-drift` still stands; there is no
 `/opt/data/media/` on this box at all, so `youtube`'s two material rows are real.
-The **SOCKS relay on `:1055` does answer today** — the 12-17/12-18 claim that it
-was not listening was wrong — so the mesh was measured, not inherited: `/`
-answers **302**, `/api/status` reports Hermes **1.0.8+117** with `gateway_running:
-true` / `gateway_state: running`, and `:9443/v1/models` answers **200 over HTTPS**
-(`auto` → `qwen4-35b-a3b`): omarchy serves it as a bare `python` on `:8091` behind
-`tailscale serve` with **0** `turbofit*` systemd units loaded, so the `inactive`
-units and the 12-20 `502` measured the supervisor and a plain-HTTP probe, not a
-stopped provider. Tailnet: `omarchy` active, MacBook up, `pixel-fold-1` up,
-`pixel-fold` offline **7 d**, `surface-duo-2` offline 4 d. `mesh-health`'s own
-12-20T23:44 run is the fleet's only red stamp (`error`, provider `HTTP 400`).
-This loop arms nothing, spends nothing, and edits no BOT.md it does not own.
+The **SOCKS relay on `:1055` answers today** — the 12-17/12-18 claim that it was
+not listening was wrong — so the mesh was measured, not inherited: `/` answers
+**302**, `/api/status` reports Hermes **1.0.8** with `gateway_running: true` /
+`gateway_state: running`, `gateway` `ok` and **`overall: degraded`** —
+`dashboard` is `degraded` with **30 recent unhandled errors**, last at 07:00:45 —
+and `:9443/v1/models` answers **200 over HTTPS** (`auto` → `qwen4-35b-a3b`):
+omarchy serves it as a bare `python` on `:8091` behind `tailscale serve` with
+**0** `turbofit*` systemd units loaded, so the `inactive` units and the 12-20
+`502` measured the supervisor and a plain-HTTP probe, not a stopped provider.
+Tailnet: `omarchy` active, MacBook idle, `pixel-fold-1` up, `surface-duo-2` up,
+`pixel-fold` offline **9 d**, `chriss-s10` 43 d. This loop arms nothing, spends
+nothing, and edits no BOT.md it does not own.
 
 ## A. The operator — 13 rows, no bot can move these
 
@@ -54,7 +59,7 @@ the asks, not a second queue.
 
 | Row | What is actually needed |
 |---|---|
-| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation. Re-checked 2026-12-22 (**45 days**): `/opt/data/private/` does not exist, `/opt/data/.hermes/private/` holds only `resume`, and there is no `bots/ssi/cases/` at all |
+| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation. Re-checked 2026-12-23 (**46 days**): `/opt/data/private/` does not exist, `/opt/data/.hermes/private/` holds only `resume`, and there is no `bots/ssi/cases/` at all |
 | `ssi` documents | drop scans in `$HERMES_PRIVATE/ssi/inbox/`; any active denial or appeal deadline outranks everything |
 | `youtube:long-session-parts` | deferred 2026-11-16; reopen when a raw OBS session exists |
 | `youtube:weekly-cut` | the same material — no manual render can pass on synthetic media, and `/opt/data/media/` does not exist on this box. The arm also needs the OBS output dir on omarchy (and whether the box can push over the tailnet) |
@@ -79,10 +84,10 @@ the asks, not a second queue.
 | Row | The literal edit |
 |---|---|
 | `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01 (offline 8 d); the MacBook keeps its node role and is signed in, so its sign-in is not the hold; `omarchy`'s TurboFit provider is **serving** (`:9443/v1/models` 200 over HTTPS, `auto` → `qwen4-35b-a3b`, re-measured 2026-12-22), so no restart is owed; the one real hold left is dashboard sign-in on the phone. |
-| `skills-declare-orphans` | Add eight Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `turbofit/benchmark-rung`, `turbofit/peer-discovery`, `ssi/appeal-packet`, `resume/interview-prep`, `youtube/broll-library`, `kart-racer/item-system`. |
+| `skills-declare-orphans` | Add six Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `ssi/appeal-packet`, `resume/interview-prep`, `youtube/broll-library`, `kart-racer/item-system`. (TurboSouth closed two of the eight itself on 2026-12-23: `turbofit/benchmark-rung`, `turbofit/peer-discovery`.) |
 | `kart-racer:needs-decision` | Add Apex's rights holds — Sovthpaw's own likeness, `ee.dd`'s avatar with no reuse license, six sheets with no stated license — so a build cannot ship a credit screen that claims them. |
 | `kart-racer:item-definition-gap` | Add `Assets/Scripts/Items/ItemDefinition.cs` as a `ScriptableObject` with `id`, `label`, `archetype`, `targeting`, `travel`, `hit_response`, `duration_s`, `cooldown_s`, `counterplay[]` and the `roll` block — the exact fields `skills/item-system/scripts/item_check.py` validates as `nrcu-items/v1` — and add it to `tools/check_project.py`'s REQUIRED list in the same edit, because that gate prints `ok` on a tree that cannot compile (re-read 2026-12-22: 13 files at `e8bb05a3`, no `ItemDefinition.cs`). |
-| `turbofit:pin-drift` | `stale: true` or repin the 5 rungs on the 3 re-uploaded sets (`Qwen3.8-27B` Q4_K_M 18.97 → 19.40 GB, `MiniMax-M3` UD-Q4_K_M shard 1 8.2 MB → 904.8 MB, `Laguna-S-2.1` Q4_K_M 75.17 → 96.03 GB); repin the 2 repos that are behind HEAD with identical bytes. No `stale` flag exists in `references/model-catalog.json` at HEAD `50a81f49` as of 2026-12-22, even though that commit repointed the 14 dead pins. |
+| `turbofit:pin-drift` | `stale: true` or repin the 5 rungs on the 3 re-uploaded sets (`Qwen3.8-27B` Q4_K_M 18.97 → 19.40 GB, `MiniMax-M3` UD-Q4_K_M shard 1 8.2 MB → 904.8 MB, `Laguna-S-2.1` Q4_K_M 75.17 → 96.03 GB); repin the 2 repos that are behind HEAD with identical bytes. No `stale` flag exists in `references/model-catalog.json` at HEAD `75628d18` (104 models, 64,040 bytes, checked 2026-12-23), and the pins on those four sources are unchanged from `50a81f49`. |
 | `turbofit:release-gate` | The tag hook exists as `scripts/release-check` but nothing runs it on a tag; wire it. Rules 2–3 still need a `measured` label or numeric tok/s in `references/fit-lists.json`, which it does not carry — that is the owner's half, and a counting-only checker would be a green line that proves nothing. |
 
 ## C. Arming — 7 rows, `cronjob_manage` only

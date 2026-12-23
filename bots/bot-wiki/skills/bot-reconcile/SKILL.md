@@ -241,6 +241,18 @@ stamps looked like a sixth consecutive skipped slot and the truth was a
 the index had been calling a stopped machine a flaky cron. Name the cause, not
 the lateness.
 
+## Pitfall — a late slot is the platform's idle suspend, not a slow scheduler
+
+`gateway.log` on this container shows `scale-to-zero: machine suspend accepted by
+flaps` about 120 s after the gateway goes idle, and a relay `ws reconnected` when
+it wakes. A cron slot that lands inside a suspend is dispatched on the next wake as
+`last_dispatch.kind: late` (or as `catch_up`), and `uptime -s` cannot see it: on
+2026-12-23 the box had booted at 04:14 and was still `suspended at 06:00`, so both
+`fleet-reconcile` (06:00) and `mesh-health` (06:30) went out at 07:00:33. Read
+`cron/jobs.json` `last_dispatch` (`scheduled_at`, `latency`, `kind`) together with
+the suspend/wake pairs before writing "the box was down" or "the scheduler
+skipped it" — a boot stamp is not a running window.
+
 ## Pitfall — a relay you did not test is not a relay that is down
 
 2026-12-17 and 12-18 both recorded "the SOCKS relay on `:1055` is not listening,
