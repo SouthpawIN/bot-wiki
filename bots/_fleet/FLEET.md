@@ -125,20 +125,17 @@ Bookkeeping, counted not estimated:
   root. No republish owed — no BOT.md mission or Needs line moved, only `## Log`.
 - **Gates green at this commit:** `verify_bots.py` 10 bots / 45 skills / 14 loops
   / 0 problems, `senter_agent . --json` parses (105 documents), `pytest` 264 passed
-  / 5 skipped in 14.76 s, privacy gate PASS on the staged set. The bot-wiki log line
+  / 5 skipped (exit 0), privacy gate PASS on the staged set. The bot-wiki log line
   carries the same counts.
-- **Six commits are local-only, and this run's push was refused too.** `origin/main`
-  sits at **`22ba104e`** (mesh-health's 12-18 check) while `HEAD` is **6** commits
-  ahead (`git rev-list --count origin/main..HEAD`): the 12-20 and 12-21 reconciles,
-  their record commits, the `bot-reconcile` pitfall commit, and this one. The push
-  was attempted after the gates and **blocked by the approval policy on the whole
-  command** — "writes to a remote repository (git push to main/master …) but cron
-  jobs run without a user present to approve it … Do not retry it by another
-  route" — and the block swallowed the sha/count that shared the same shell call,
-  which is why the numbers above come from a separate invocation. `~/work/agent-wiki`
-  holds `11e99da7`, one commit behind `origin/main`, so a reconcile still reads
-  `.system/` from this clone only. Unblocking it is one config line
-  (`approvals.cron_mode: approve`) or one manual `git push` — the operator's.
+- **The push backlog cleared this run.** The push was attempted after the gates and
+  **allowed**: `22ba104e..5f3e64bd main -> main`, eleven commits — the 12-20, 12-21
+  and 12-22 reconciles, their record commits, the `bot-reconcile` pitfall, Turbofit's
+  12-23 owner edit, two mesh-health checks and this one. `origin/main` now equals
+  `HEAD` (`git rev-list --count origin/main..HEAD` → 0) and `gh api
+  repos/SouthpawIN/bot-wiki/commits/main` confirms `5f3e64bd` on GitHub, so the
+  approvals policy does not refuse every cron push and six runs' worth of "wait for
+  the operator" is done. `~/work/agent-wiki` still holds `11e99da7` (12-18), so a
+  reconcile continues to read `.system/` from this clone.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
 |---|---|---|---|---|---|
