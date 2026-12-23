@@ -94,6 +94,33 @@ is IQ3_XS; Flint ships memory envelopes (Mix-12G/Mix-24G), not quants; DeepSeek
 starts at IQ1_M. Naming a Q4 that does not exist is the same error as inventing a
 size.
 
+## Pitfalls proven on the 2026-12-23 GSQ-RCO / abliterated roster addition
+
+- The upstream `scripts/generate-artifact-manifest` rebuild fails on the vLLM
+  snapshot row (`Inkling-2-Small`, `sha256: snapshot:<rev>`), which has no LFS
+  file to resolve. Update the manifest incrementally: keep existing rows,
+  append resolved new destinations from the pinned HF trees, and **union** the
+  family lists (never replace them — replacing drops mmproj links and breaks
+  `test_download_artifacts` and footprint sizes).
+- `scripts/generate-model-footprints` without `--measure-experts` wipes every
+  MoE `expert_bytes`; floor and Strata tests fail afterwards. Always run it
+  with `--measure-experts` after a manifest change.
+- A new family served through Strata needs a `FAMILY_RULES` entry in
+  `src/turbofit_runtime/strata_tiers.py` or `load_rows()` raises "Strata
+  recipe(s) have no tier placement rule".
+- Regenerate in this order: catalog → recipes → configuration-matrix →
+  artifact-manifest → model-footprints (`--measure-experts`) →
+  hardware-tier-tournaments → hardware-tier-report (`--ram-gb 128`). Update the
+  pinned counts in tests/docs (86→104 models, 300→354 rows, 274→328 campaign
+  rows) in the same change.
+- Two files in one repo sharing a basename (e.g. huihui Inkling abliterated has
+  two `mmproj-Inkling-2-Mini-BF16.gguf`) make manifest basename resolution
+  ambiguous: build that variant without the projector (`"projector": ""`,
+  `vision: false`) rather than guessing one.
+- When a newly added quant legitimately fits a band a test previously assumed
+  empty (DeepSeek Coder IQ2_XXS at 96 GB), narrow the test to the specific
+  checkpoint the comment names instead of deleting the assertion.
+
 ## Refusals
 
 - No GGUF in the repo → do not add a variant. File it as a conversion project
