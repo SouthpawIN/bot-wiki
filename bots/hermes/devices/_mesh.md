@@ -1,7 +1,7 @@
 ---
 type: mesh
 title: The mesh
-updated: 2026-12-10
+updated: 2026-12-24
 authority: omarchy
 tags: [hermes, tailscale, mesh, devices]
 ---
@@ -20,7 +20,7 @@ wired, verified, and how to re-verify it.
 | Gateway API | https://omarchy.tail6ff78b.ts.net:9443/ → 127.0.0.1:8091 |
 | TurboFit gateway | `omarchy` 0.0.0.0:8091, tailnet-exposed via serve 9443; peers federated (see below) |
 | Auth | Nous OAuth (`/auth/login?provider=nous`), flows `cookie` + `native_pkce`. `basic` was the recorded fallback (`auth_providers: ["basic","nous"]`) but since the 0.23.6 upgrade `/api/status` reports `auth_providers: ["nous"]` only and `/login` shows just the Nous button — `HERMES_DASHBOARD_BASIC_AUTH_SECRET` is still set in `.env`, so the fallback exists but is not offered. Observed 2026-12-02. On **1.0.5 (2026-12-17)** `/api/status` reports `auth_providers: ["basic","nous"]` again — both are offered |
-| Verified | 2026-12-02 — `/api/status` → version 0.23.6, gateway_running true, overall ok; OAuth authorize redirect carries `redirect_uri=https://omarchy.tail6ff78b.ts.net/auth/callback` (tailnet origin, unlike the vps); `:8091/v1/models` 200; disk 55% used / 7.5 TB free. Serve config read **2026-12-03**: 443 → 9119 **plus path proxies** — `/pet` → 8788, `/pwa` → 9131, `/llm/` → 8100, `/vault` → 8099, `/sw.js` + `/manifest.webmanifest` → 9131 — with 9443 → 8091 and 9444 → 9127 unchanged. 8788 is the **pet-service** backend, not a TurboFit port, which explains the 23-day `443 → 8788` reading on the vps as a pet proxy rather than a mis-pointed gateway. Re-verified **2026-12-04**: authority `/api/status` 0.23.6, gateway/dashboard/platforms ok, overall ok, `:9443/v1/models` 200, disk 55% used / 7.4 TB free, uptime 20 d; vps (retired) serve unchanged — 8443 → 9119, 443 → 8788 with no pet backend on that box, so its root returns 502 while its own `:8091` is a live TurboFit gateway (`/v1/models` 200). Re-verified **2026-12-10**: authority `/api/status` **1.0.0** (release 2026.9.24) — gateway/dashboard/platforms all `ok`, overall `ok`, `:8091/v1/models` 200, disk 51% used / 8.2 TB free; vps serve unchanged (8443 → 9119, 443 → 8788, root 502), ts.net cert valid to **2027-02-01** (Let's Encrypt). Re-verified **2026-12-17**: authority `/api/status` **1.0.5**, gateway ok, dashboard **degraded** (1 unhandled error at 08:28:01, selftest unknown), storage/platforms ok, `auth_providers` back to `["basic","nous"]` (was `["nous"]`-only from 0.23.6 through 1.0.4); serve 443 path proxy `/llm/` now → 8095 (recorded 8100 on 12-03), 9443 → 8091 unchanged but **502** because the TurboFit stack is stopped; vps serve unchanged (8443 → 9119, 443 → 8788, root 502). Re-verified **2026-12-23**: `/api/status` **1.0.8**, gateway running/ok, **dashboard `degraded`** — `recent_unhandled_errors` 30 → 60 within ~40 s (windowed counter), `last_error_at` moving, `selftest: unknown`, `overall: degraded`; responses are intermittent (6 SOCKS samples: five 200 at 0.5–5 s, one 000 at the 12 s timeout) and the desk app logs `Timed out connecting to Hermes backend after 30000ms` on `GET /api/status`; cause looks like CPU starvation — the gateway process (pid 843148, `gateway run`, also the :9119 listener) has sat at ~100 % CPU for its 3 h 22 m lifetime, load avg 5.2, with four `omarchy-agent-usage-{claude,agy}` scanners at ~107 % each, and 194 `run_profile_reconcile` entries since 12-22 22:15 (one `klerik` adapter-start failure at 22:30:49 inside `discover_plugins`). Root/login still `302` → `/auth/login?provider=nous`, `auth_providers ["basic","nous"]`, `:9443/v1/models` 200. |
+| Verified | 2026-12-02 — `/api/status` → version 0.23.6, gateway_running true, overall ok; OAuth authorize redirect carries `redirect_uri=https://omarchy.tail6ff78b.ts.net/auth/callback` (tailnet origin, unlike the vps); `:8091/v1/models` 200; disk 55% used / 7.5 TB free. Serve config read **2026-12-03**: 443 → 9119 **plus path proxies** — `/pet` → 8788, `/pwa` → 9131, `/llm/` → 8100, `/vault` → 8099, `/sw.js` + `/manifest.webmanifest` → 9131 — with 9443 → 8091 and 9444 → 9127 unchanged. 8788 is the **pet-service** backend, not a TurboFit port, which explains the 23-day `443 → 8788` reading on the vps as a pet proxy rather than a mis-pointed gateway. Re-verified **2026-12-04**: authority `/api/status` 0.23.6, gateway/dashboard/platforms ok, overall ok, `:9443/v1/models` 200, disk 55% used / 7.4 TB free, uptime 20 d; vps (retired) serve unchanged — 8443 → 9119, 443 → 8788 with no pet backend on that box, so its root returns 502 while its own `:8091` is a live TurboFit gateway (`/v1/models` 200). Re-verified **2026-12-10**: authority `/api/status` **1.0.0** (release 2026.9.24) — gateway/dashboard/platforms all `ok`, overall `ok`, `:8091/v1/models` 200, disk 51% used / 8.2 TB free; vps serve unchanged (8443 → 9119, 443 → 8788, root 502), ts.net cert valid to **2027-02-01** (Let's Encrypt). Re-verified **2026-12-17**: authority `/api/status` **1.0.5**, gateway ok, dashboard **degraded** (1 unhandled error at 08:28:01, selftest unknown), storage/platforms ok, `auth_providers` back to `["basic","nous"]` (was `["nous"]`-only from 0.23.6 through 1.0.4); serve 443 path proxy `/llm/` now → 8095 (recorded 8100 on 12-03), 9443 → 8091 unchanged but **502** because the TurboFit stack is stopped; vps serve unchanged (8443 → 9119, 443 → 8788, root 502). Re-verified **2026-12-23**: `/api/status` **1.0.8**, gateway running/ok, **dashboard `degraded`** — `recent_unhandled_errors` 30 → 60 within ~40 s (windowed counter), `last_error_at` moving, `selftest: unknown`, `overall: degraded`; responses are intermittent (6 SOCKS samples: five 200 at 0.5–5 s, one 000 at the 12 s timeout) and the desk app logs `Timed out connecting to Hermes backend after 30000ms` on `GET /api/status`; cause looks like CPU starvation — the gateway process (pid 843148, `gateway run`, also the :9119 listener) has sat at ~100 % CPU for its 3 h 22 m lifetime, load avg 5.2, with four `omarchy-agent-usage-{claude,agy}` scanners at ~107 % each, and 194 `run_profile_reconcile` entries since 12-22 22:15 (one `klerik` adapter-start failure at 22:30:49 inside `discover_plugins`). Root/login still `302` → `/auth/login?provider=nous`, `auth_providers ["basic","nous"]`, `:9443/v1/models` 200. Re-verified **2026-12-24**: `overall: ok` — the 12-23 degradation cleared on its own: dashboard `ok`, `recent_unhandled_errors` **0**, `selftest: unknown`, gateway `running`, storage/platforms `ok`; root `302` in 0.18 s, `/auth/login?provider=nous` `302` in 0.20 s, `:9443/v1/models` `200` in 0.18 s; load avg **0.74** (was 5.2) and no process above ~22 % CPU (was four usage scanners at ~107 %); **TurboFit stack back up** — `turbofit-gateway` + `hermes-gateway` active as *user* units (`systemctl --user`), `127.0.0.1:9119` (hermes pid 1911), `0.0.0.0:8091` (python pid 1641), `127.0.0.1:8095` (llama-server pid 1638), `:8091/v1/models` lists `qwen4-35b-a3b` local + `auto` (no remote peer model); disk 55 % used / 7.5 TB free, uptime 15 h 49 m. |
 
 `hermes-vps` (100.110.215.46) was the previous authority. It is **offline** and no longer
 referenced by any device; the authority moved to `omarchy` because that is the always-on box
@@ -31,10 +31,11 @@ with the GPUs. Do not point devices at the vps.
 | Device | Tailscale IP | OS | Role | State |
 |---|---|---|---|---|
 | omarchy | 100.68.42.68 | linux (Xeon E5-2620 v4, 377 GB RAM, 2× RTX 3090 24 GB, 17 TB) | **authority** + TurboFit node (inkling-2-mini-sq-15 :8083, qwen3.8-flash-next) | online |
-| macbook-pro | 100.81.37.77 | macOS (M1 Pro, 32 GB) | client + TurboFit node (Cyber-Tiel-Coder-35B-A3B Q4_K_XL on :11606) | **back online 2026-12-01** (active, direct 192.168.1.143:41641; pong 4 ms from omarchy) — but its gateway on `:8091` accepts no connections (health-probed 000 from omarchy and from the vps), so the federated model omarchy advertises is dead weight until it is restarted |
-| pixel-fold | 100.112.244.67 | android (GrapheneOS, Google profile) | client — Hermes mobile app + Tailscale installed 2026-11-29 | **signed in 2026-12-01** — on the tailnet and active (direct 192.168.1.230:33596, tx 153 M / rx 13 M); dashboard sign-in on the device not yet verified |
-| android-s10 | 100.93.96.90 | android | client | offline, 19 d |
-| surface-duo-2 | 100.79.15.54 | android | client | offline, 11 d |
+| macbook-pro | 100.81.37.77 | macOS (M1 Pro, 32 GB) | client + TurboFit node (Cyber-Tiel-Coder-35B-A3B Q4_K_XL on :11606) | **online, active** (direct 169.150.154.186:41641, 2026-12-24) — but its gateway on `:8091` still accepts no connections (000 from omarchy 2026-12-24), and omarchy has stopped advertising the federated model as a result |
+| pixel-fold | 100.112.244.67 | android (GrapheneOS, Google profile) | client — Hermes mobile app + Tailscale installed 2026-11-29 | **offline since 2026-12-14** (10 d, phone-side absence) |
+| pixel-fold-1 | 100.118.55.76 | android | client — second profile on the Fold | online (no direct path), 2026-12-24 |
+| android-s10 (chriss-s10) | 100.93.96.90 | android | client | offline, 44 d (last seen 2026-11-10) |
+| surface-duo-2 | 100.79.15.54 | android | client | **online** (no direct path; back on the tailnet since 2026-12-23) |
 | hermes-vps | 100.110.215.46 | linux (userspace tailscaled) | retired authority | offline |
 
 ## TurboFit federation (verified 2026-11-29)
@@ -50,12 +51,17 @@ comma-separated) or discovered via `turbofit_runtime.tailnet.discover_turbofit_p
 - Real completion through the remote model, run from omarchy:
   `model: cyber-tiel-coder-35b-a3b` → content `FEDERATION OK`
 
-**Down since 2026-12-16 17:46:26:** `turbofit-gateway`, `turbofit-controller` and
-`turbofit-strata` are all `inactive (dead)` on omarchy after a clean stop
-("campaign-safe API continuity", `Result=success`, `ExecMainStatus=0`). Nothing
-listens on 8091/8095, so `:9443/v1/models` → 502 and the federated model is
-advertised but unreachable. Restarting the stack is a TurboFit/device-side action,
-not the mesh bot's.
+**Outage 2026-12-16 17:46:26 → 2026-12-24, now resolved.** The stop was clean
+("campaign-safe API continuity", `Result=success`, `ExecMainStatus=0`); by
+2026-12-24 `turbofit-gateway` is active again as a **user** unit and 8091 (gateway)
+/ 8095 (llama-server) listen on omarchy, `:9443/v1/models` 200 with `qwen4-35b-a3b`
+local + `auto`. Note `systemctl is-active` (system scope) still reports
+`inactive` for these — check `systemctl --user`.
+
+**Still open (device-side):** the MacBook's gateway on `100.81.37.77:8091` refuses
+(`000` from omarchy 2026-12-24) even though `TURBOFIT_PEERS=100.81.37.77:8091` is
+still set, so omarchy **no longer advertises** `100.81.37.77/cyber-tiel-coder-35b-a3b`
+in its model list — the unreachable peer is filtered out of `/v1/models`.
 
 ## Profile topology (current gap)
 
