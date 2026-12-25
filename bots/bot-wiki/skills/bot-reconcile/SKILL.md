@@ -272,7 +272,12 @@ days (12-16 … 12-20) and every reconcile wrote "the provider is off, a device-
 restart is owed". It was serving the whole time: `ss -lntp` shows a bare `python`
 on `0.0.0.0:8091` behind `tailscaled` on `:9443`, and `systemctl list-units --all
 'turbofit*'` reports **0 loaded units** — the units are not how it launches, so
-their state cannot answer the question. The same five days also recorded `502` on
+their state cannot answer the question — and neither can `systemctl --user` read
+as the **wrong user**: on omarchy the units are `sovthpaw`'s
+(`sudo -u sovthpaw XDG_RUNTIME_DIR=/run/user/1000 systemctl --user is-active
+turbofit-gateway hermes-gateway` → `active`, `active`), while the same command as
+`root` reads `inactive` — a root read is not a stopped stack; confirm with
+`ps -o user= -p <pid>` on the listener. The same five days also recorded `502` on
 `:9443/v1/models`, which was the probe's own fault: the port speaks **HTTPS**, and
 `http://` gets `400 Client sent an HTTP request to an HTTPS server` (`curl -sk
 https://…:9443/v1/models` → `200`, `auto` → `qwen4-35b-a3b`). Before writing a
