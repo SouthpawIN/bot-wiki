@@ -1,7 +1,7 @@
 ---
 type: worklist
 title: Owner worklist
-updated: 2026-12-26
+updated: 2026-12-28
 tags: [fleet, queue, worklist]
 ---
 
@@ -13,10 +13,10 @@ when it is a blocked one: every open row needs a hand this loop does not have �
 the operator's, or the owning bot's `BOT.md`. Grouped by who can act.
 Regenerated each reconcile.
 
-Counts on 2026-12-26: **26 open** — 13 operator-gated, 6 owner edits in another
-bot's lane or another repo, 7 arming rows. Unchanged from 12-20 through 12-26:
+Counts on 2026-12-28: **26 open** — 13 operator-gated, 6 owner edits in another
+bot's lane or another repo, 7 arming rows. Unchanged from 12-20 through 12-28:
 nothing was closed and nothing was filed, because **every row resolves to a hand
-this loop does not have**. That is the seventh consecutive no-claim run (12-18
+this loop does not have**. That is the eighth consecutive no-claim run (12-18
 closed `youtube:nightly-ingest`), and the honest reading is not "the queue is
 clean" but "the queue is all operator": no row's artifact is a file this clone
 may write. One row got *closer* without closing — TurboSouth's own 2026-12-23
@@ -28,19 +28,20 @@ session rather than synthetic audio", so a synthetic render would be a green lin
 that proves nothing. What each owner row needs is written out below as the
 literal edit, because a paragraph of diagnosis is read by nobody who can act.
 
-Blockers re-tested today rather than inherited: `command -v xurl` still finds no
-CLI and neither private root holds X material; `/opt/data/private/` does not
-exist and `/opt/data/.hermes/private/` holds only `resume`; `bots/ssi/.system/`
+Blockers re-tested on 2026-12-28 rather than inherited: `command -v xurl` still
+finds no CLI and neither private root holds X material; `/opt/data/private/` does
+not exist and `/opt/data/.hermes/private/` holds only `resume`; `bots/ssi/.system/`
 still has no `cases/`; the GitHub tree API on `nous-racers` lists **13 files** at
 `e8bb05a3` (11-16) with no `ItemDefinition.cs` and no `Assets/Scenes/`;
-`references/model-catalog.json` at turbofit's `main` HEAD `75628d18` (12-23) is
-now **104 models** (64,040 bytes) and still carries **zero** `stale` flags, with
-the pins on MiniMax-M3 / Laguna-S-2.1 / GLM-5.3-Maya / Inkling-2-Mini unchanged
-from `50a81f49`, so `turbofit:pin-drift` still stands; there is no
+`turbofit` `main` HEAD is still `75628d18` (12-23) — the catalog read there
+(**104 models**, 64,040 bytes, **zero** `stale` flags, pins on MiniMax-M3 /
+Laguna-S-2.1 / GLM-5.3-Maya / Inkling-2-Mini unchanged from `50a81f49`) was not
+re-read this run, so `turbofit:pin-drift` still stands; there is no
 `/opt/data/media/` on this box at all, so `youtube`'s two material rows are real.
 The **SOCKS relay on `:1055` answers** — the 12-17/12-18 claim that it was not
-listening was wrong — so the mesh was measured again today, not inherited, by the
-12-26 `mesh-health` run: vps `/api/status` **1.1.1** `overall: ok`, dashboard `ok`
+listening was wrong — so the mesh record below was measured, not inherited; the
+latest is hermes' `mesh-health` run of **12-26** (its 06:30 slot went with this
+loop's on 12-27 and 12-28, so nothing newer exists): vps `/api/status` **1.1.1** `overall: ok`, dashboard `ok`
 with `recent_unhandled_errors` **0**, platforms 2/2, `gateway_state: draining`;
 the container cycled ~23:02 and userspace `tailscaled` came back on its own at
 23:03:44 (SOCKS 1055); the control-plane map is stale again (`Health` "hasn't
@@ -63,7 +64,7 @@ the asks, not a second queue.
 
 | Row | What is actually needed |
 |---|---|
-| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation. Re-checked 2026-12-26 (**49 days**): `/opt/data/private/` does not exist, `/opt/data/.hermes/private/` holds only `resume`, and there is no `bots/ssi/cases/` at all |
+| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation. Re-checked 2026-12-28 (**51 days**): `/opt/data/private/` does not exist, `/opt/data/.hermes/private/` holds only `resume`, and there is no `bots/ssi/cases/` at all |
 | `ssi` documents | drop scans in `$HERMES_PRIVATE/ssi/inbox/`; any active denial or appeal deadline outranks everything |
 | `youtube:long-session-parts` | deferred 2026-11-16; reopen when a raw OBS session exists |
 | `youtube:weekly-cut` | the same material — no manual render can pass on synthetic media, and `/opt/data/media/` does not exist on this box. The arm also needs the OBS output dir on omarchy (and whether the box can push over the tailnet) |
@@ -74,7 +75,7 @@ the asks, not a second queue.
 | `pocketshop:amazon-path` | real drafts or CSV export, per card class |
 | `pocketshop:ev-source` | name the permitted EV source and drop a dated export (`set, product, ev, ev_as_of` as JSON or CSV) — the ingest is built and tested; MTGStocks has **no EV field** (probed 2026-12-13), only box prices, and 20 "Booster Box" products sit in the $150–$250 band, so the band is not the problem |
 | `pocketshop:sale-watch` | an order must exist before this arms |
-| `anser:corpus-refresh` | **probed 2026-12-26**: `xurl` is not installed on this container at all (`command -v xurl` → not found, and neither private root holds X material) — an app token or an API key with read is the only fix |
+| `anser:corpus-refresh` | **probed 2026-12-28**: `xurl` is not installed on this container at all (`command -v xurl` → not found, and neither private root holds X material) — an app token or an API key with read is the only fix |
 | `anser` channels | allowed channel list + mention-only vs unprompted |
 | `resume` client facts | confirm the `[[CONFIRM]]` list in `ledger.md` — the 2026-12-14 sweep names the highest-value one: the alcohol-service and food-handler certifications, held-or-not and expiry dates. Also one ledger drift: the Roles table scores Uber `1/3` quantified while no Uber bullet carries a digit |
 | `hermes:surface-attach` | Surface (`surface-duo-2`, back on the tailnet since 12-23 — now **online**) + phone dashboard sign-in, on the devices |

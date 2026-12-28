@@ -1,7 +1,7 @@
 ---
 type: index
 title: Fleet
-updated: 2026-12-26
+updated: 2026-12-28
 tags: [fleet, index]
 ---
 
@@ -12,15 +12,17 @@ they all run on. Status legend: `live` (running now), `seeding` (skills written,
 loops not yet armed), `blocked` (needs a human decision), `paused` (archived —
 kept, not deleted).
 
-Verified against every `bots/*/BOT.md` on 2026-12-26, mechanically; status and
+Verified against every `bots/*/BOT.md` on 2026-12-28, mechanically; status and
 live-loop count are read from each BOT.md's frontmatter and its own Loops table,
 and **Blocked on** compresses that bot's `## Needs from the operator`, never
 invents one. Ten rows against ten BOT.md files, all ten agree: 2 `live` at 1 loop
 each, 7 `seeding` at 0, `ssi` `blocked` at 0 — no status or Loops row has moved
-since 2026-12-16. No `bots/**` file has moved since `6a757dd9` (hermes'
-`mesh-health` log line and its `_mesh.md` amendment at 23:26 UTC today: the 12-26
-probe paragraph — no status, no loop); the tracked tree was clean before this
-run, with only untracked `topics/`.
+since 2026-12-16, and no `bots/**` file has moved since `39959c48` (12-26 23:39,
+this loop's own commit); the tracked tree was clean before this run, with only
+untracked `topics/`. **No `mesh-health` record landed on 12-27 or 12-28** — its
+06:30 slot was missed alongside this loop's and its last run is still 12-26
+23:26 — so the mesh paragraph below is the 12-26 23:25 measurement, not re-taken
+since.
 
 **The mesh is `ok` and the TurboFit stack is serving on omarchy — re-measured
 2026-12-26 23:25 UTC by `mesh-health`.** The vps dashboard reads **1.1.1** with
@@ -61,14 +63,19 @@ Bookkeeping, counted not estimated:
   `profiles/<slug>/cron/` holds a job definition, so the fleet still has exactly
   two autonomous runners. A loop whose BOT.md says `live` with no job behind it
   is an index bug.
-- **Today's 06:00 and 06:30 slots went out at 23:25:42 as `catch_up` — a 23 h 42 m
-  platform suspend, not a lost day.** `cron/jobs.json` carries `last_dispatch`:
-  `fleet-reconcile` scheduled `06:00:00`, dispatched `23:25:42`,
-  `lateness_seconds: 62742` (17 h 25 m 42 s), kind **`catch_up`**; `mesh-health`
-  (06:30) `60942` (16 h 56 m), `catch_up`; the two interval watchdogs took the
-  same tick as `catch_up`. `gateway.log`: `scale-to-zero: machine suspend accepted
-  by flaps` at **12-25 23:43:21**, relay `ws reconnected` at **12-26 23:25:21**,
-  `uptime -s` **23:02:27**. A boot stamp is not a running window: read the dispatch
+- **Two days of slots went out as one 41 h 26 m `catch_up`, and the 12-27 wake
+  fired nothing.** `cron/jobs.json` `last_dispatch`: `fleet-reconcile` scheduled
+  `2026-12-27T06:00:00`, dispatched `2026-12-28T23:26:46`,
+  `lateness_seconds: 149206` (41 h 26 m 46 s), kind **`catch_up`**; `mesh-health`
+  (12-27 06:30) `147406` (40 h 56 m), `catch_up`, same tick; both interval
+  watchdogs took it too. So **12-27 06:00 and 12-28 06:00 both slipped** and one
+  dispatch covers them — no 06:30 mesh record exists for either day. `gateway.log`:
+  `scale-to-zero: machine suspend accepted by flaps` at **12-26 23:39:52** (this
+  loop's own run finished 23:39:26), relay `ws reconnected` at **12-27 23:25:08**
+  — a wake that lasted 35 s and dispatched nothing before `scale-to-zero` at
+  23:25:43 — then `ws reconnected` at **12-28 23:26:40** and the catch-up at
+  23:26:46; `uptime -s` **2026-12-28 22:48:31**, so the box had also cycled ~38
+  min before this run. A boot stamp is not a running window: read the dispatch
   record and the suspend/wake pairs, not `uptime -s`. Check the stamps against the
   calendar *and* the dispatch kind before writing "the loops fired": a green
   `last_status` covers the run, never the schedule.
@@ -109,31 +116,29 @@ Bookkeeping, counted not estimated:
   rather than inherited: `command -v xurl` still finds no CLI, `/opt/data/private/`
   still absent and `/opt/data/.hermes/private/` still holds only `resume`,
   `bots/ssi/.system/` still has no `cases/`, `SouthpawIN/turbofit` `main` still
-  `75628d18` (12-23, 104 models in `references/model-catalog.json`, 64,040 bytes,
-  **zero `stale` flags**, pins unchanged on MiniMax-M3 / Laguna-S-2.1 /
-  GLM-5.3-Maya / Inkling-2-Mini), `SouthpawIN/nous-racers` `master` still
-  `e8bb05a3` (11-16, 13 files, no `ItemDefinition.cs`), and there is still no
-  `/opt/data/media/` on this box. This is the **seventh consecutive no-claim run**
-  (12-18 closed `youtube:nightly-ingest`), so the shape of the block is the
-  finding, not the row-by-row prose. They are grouped by who can act in
+  `75628d18` (12-23; the catalog itself was not re-read this run), `SouthpawIN/
+  nous-racers` `master` still `e8bb05a3` (11-16, 13 files, no
+  `ItemDefinition.cs`), and there is still no `/opt/data/media/` on this box.
+  This is the **eighth consecutive no-claim run** (12-18 closed
+  `youtube:nightly-ingest`), so the shape of the block is the finding, not the
+  row-by-row prose. They are grouped by who can act in
   `bots/_fleet/owner-worklist.md`, regenerated this run. What *was* stale in this
-  file: the mesh paragraph and the 12-25 stamps, and `ssi`'s blocked count
-  (48 → 49) — no table row's status or live-loop count moved.
+  file: the verification date, the suspend/dispatch stamps, and `ssi`'s blocked
+  count (49 → 51) — no table row's status or live-loop count moved.
 - **Publish is fresh in both roots.** A fresh render (`tools/publish_skills.py .`
-  into `/opt/data/cache/scratch/pub-1226`) byte-diffed today against
+  into `/opt/data/cache/scratch/pub-1228`) byte-diffed today against
   `/opt/data/skills/bots` and `/opt/data/.hermes/skills/bots`: identical in both,
   except an owner-added `references/` directory under `pocketshop` in the first
   root. No republish owed — no BOT.md mission or Needs line moved, only `## Log`
-  (hermes' 12-26 `mesh-health` line included).
+  (this loop's own line).
 - **Gates green at this commit:** `verify_bots.py` 10 bots / 45 skills / 14 loops
   / 0 problems, `senter_agent . --json` parses (105 documents), `pytest` 264 passed
   / 5 skipped (exit 0), privacy gate PASS on the staged set. The bot-wiki log line
   carries the same counts.
 - **The push backlog is clear and this run's push is the test.** `origin/main`
-  equalled `HEAD` at `6a757dd9` (hermes' 12-26 `mesh-health` commit, already on
-  GitHub)
-  before this run added its own; the push is attempted after the gates, and
-  `~/work/agent-wiki` still holds `bfc7bba0` (12-23), so a reconcile continues to
+  equalled `HEAD` at `39959c48` (this loop's 12-26 commit, already on GitHub)
+  before this run added its own; the push is attempted after the gates, and both
+  clones hold `39959c48`, so a reconcile continues to
   read `.system/` from this clone.
 
 | Bot | Callsign | Topic | Status | Live loops | Blocked on |
@@ -144,9 +149,9 @@ Bookkeeping, counted not estimated:
 | [[bots/pocketshop/BOT\|pocketshop]] | Binder | MTG card flipping | seeding | 0 | printer IP; eBay token; fee + restock limits; an EV source — MTGStocks publishes box prices, not box EV |
 | [[bots/youtube/BOT\|youtube]] | Cutroom | Discord rants → YouTube | seeding | 0 | OBS output path (the ingest now takes any directory, and there is no `/opt/data/media/` here yet, so this gates the arm and one input, not the work); a 30-minute sample; channel identity |
 | [[bots/ai-daw/BOT\|ai-daw]] | Riff | music generation plugin | seeding | 0 | GPU host for ACE-Step; plugin vs existing DAW UI |
-| [[bots/anser/BOT\|anser]] | Anser | mod answer bot | seeding | 0 | X read credentials (`xurl` absent, re-probed 2026-12-26); channel list + mention policy |
-| [[bots/kart-racer/BOT\|kart-racer]] | Apex | **Nous Racers** — Unity kart racer | seeding | 0 | repo visibility; Unity version; a controller to tune deadzones — and a compile gap the record does not name: `ItemBox.cs` returns `ItemDefinition`, which no file defines (tree re-read 2026-12-26: 13 files at `e8bb05a3` (11-16), still no `ItemDefinition.cs`, no `Assets/Scenes/`) |
-| [[bots/ssi/BOT\|ssi]] | Beacon | benefits paperwork (two-layer: public template + private profile) | blocked | 0 | private profile not yet created (49 days); documents in hand; any active denial — `appeal-packet` no longer waits on the first one |
+| [[bots/anser/BOT\|anser]] | Anser | mod answer bot | seeding | 0 | X read credentials (`xurl` absent, re-probed 2026-12-28); channel list + mention policy |
+| [[bots/kart-racer/BOT\|kart-racer]] | Apex | **Nous Racers** — Unity kart racer | seeding | 0 | repo visibility; Unity version; a controller to tune deadzones — and a compile gap the record does not name: `ItemBox.cs` returns `ItemDefinition`, which no file defines (tree re-read 2026-12-28: 13 files at `e8bb05a3` (11-16), still no `ItemDefinition.cs`, no `Assets/Scenes/`) |
+| [[bots/ssi/BOT\|ssi]] | Beacon | benefits paperwork (two-layer: public template + private profile) | blocked | 0 | private profile not yet created (51 days); documents in hand; any active denial — `appeal-packet` no longer waits on the first one |
 | [[bots/resume/BOT\|resume]] | Folio | one client's résumé: ledger, rewrite, tailoring | seeding | 0 | profile shape unconfirmed; `metrics-sweep` run by hand 2026-12-14 and only its arm is left; one-page default undecided |
 
 ## What is built, not just specified
@@ -184,7 +189,8 @@ Bookkeeping, counted not estimated:
   (the ingest existed as no code at all, not a missing credential), and
   **12-20 and 12-21 claimed nothing**, **12-22 claimed nothing a third time**,
   and **12-23 and 12-24 claimed nothing**, and **12-25 and 12-26 claimed
-  nothing** — seventh in
+  nothing**, and **12-27 had no run at all** (slot missed, dispatched with this
+  one) and **12-28 claimed nothing** — eighth in
   a row: all 26 rows were
   re-read row by row against what their artifact must *assert*, and each one still
   needs a hand outside this loop. `youtube:weekly-cut` was the closest call on
@@ -205,7 +211,7 @@ Bookkeeping, counted not estimated:
   loop's to move: `topics/turbofit/catalog-configuration-checklist.md` (a
   turbofit benchmark campaign page, dated November) sits outside `bots/`, so the
   git contract leaves it alone — noted, not deleted and not committed.
-- **`ssi` is 49 days `blocked`** (seeded 2026-11-07) with no human reply, so the
+- **`ssi` is 51 days `blocked`** (seeded 2026-11-07) with no human reply, so the
   14-day demote-to-`paused` rule is long overdue. The row is Beacon's BOT.md,
   which only its owner edits, so the demotion stays a one-line owner edit;
   `bot-archive` carries the exact four lines it touches and the unpause ask, so
