@@ -1,7 +1,7 @@
 ---
 type: worklist
 title: Owner worklist
-updated: 2026-12-29
+updated: 2026-12-30
 tags: [fleet, queue, worklist]
 ---
 
@@ -13,10 +13,10 @@ when it is a blocked one: every open row needs a hand this loop does not have �
 the operator's, or the owning bot's `BOT.md`. Grouped by who can act.
 Regenerated each reconcile.
 
-Counts on 2026-12-29: **26 open** — 13 operator-gated, 6 owner edits in another
-bot's lane or another repo, 7 arming rows. Unchanged from 12-20 through 12-29:
+Counts on 2026-12-30: **26 open** — 13 operator-gated, 6 owner edits in another
+bot's lane or another repo, 7 arming rows. Unchanged from 12-20 through 12-30:
 nothing was closed and nothing was filed, because **every row resolves to a hand
-this loop does not have**. That is the ninth consecutive no-claim run (12-18
+this loop does not have**. That is the tenth consecutive no-claim run (12-18
 closed `youtube:nightly-ingest`), and the honest reading is not "the queue is
 clean" but "the queue is all operator": no row's artifact is a file this clone
 may write. One row got *closer* without closing — TurboSouth's own 2026-12-23
@@ -28,7 +28,7 @@ session rather than synthetic audio", so a synthetic render would be a green lin
 that proves nothing. What each owner row needs is written out below as the
 literal edit, because a paragraph of diagnosis is read by nobody who can act.
 
-Blockers re-tested on 2026-12-29 rather than inherited: `command -v xurl` still
+Blockers re-tested on 2026-12-30 rather than inherited: `command -v xurl` still
 finds no CLI and neither private root holds X material; `/opt/data/private/` does
 not exist and `/opt/data/.hermes/private/` holds only `resume`; `bots/ssi/.system/`
 still has no `cases/`; the GitHub tree API on `nous-racers` lists **13 blobs** at
