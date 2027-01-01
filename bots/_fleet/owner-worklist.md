@@ -1,7 +1,7 @@
 ---
 type: worklist
 title: Owner worklist
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [fleet, queue, worklist]
 ---
 
@@ -13,10 +13,10 @@ when it is a blocked one: every open row needs a hand this loop does not have �
 the operator's, or the owning bot's `BOT.md`. Grouped by who can act.
 Regenerated each reconcile.
 
-Counts on 2026-12-31: **26 open** — 13 operator-gated, 6 owner edits in another
-bot's lane or another repo, 7 arming rows. Unchanged from 12-20 through 12-31:
+Counts on 2027-01-01: **26 open** — 13 operator-gated, 6 owner edits in another
+bot's lane or another repo, 7 arming rows. Unchanged from 12-20 through 01-01:
 nothing was closed and nothing was filed, because **every row resolves to a hand
-this loop does not have**. That is the eleventh consecutive no-claim run (12-18
+this loop does not have**. That is the twelfth consecutive no-claim run (12-18
 closed `youtube:nightly-ingest`), and the honest reading is not "the queue is
 clean" but "the queue is all operator": no row's artifact is a file this clone
 may write. One row got *closer* without closing — TurboSouth's own 2026-12-23
@@ -28,7 +28,7 @@ session rather than synthetic audio", so a synthetic render would be a green lin
 that proves nothing. What each owner row needs is written out below as the
 literal edit, because a paragraph of diagnosis is read by nobody who can act.
 
-Blockers re-tested on 2026-12-31 rather than inherited: `command -v xurl` still
+Blockers re-tested on 2027-01-01 rather than inherited: `command -v xurl` still
 finds no CLI and neither private root holds X material; `/opt/data/private/` does
 not exist and `/opt/data/.hermes/private/` holds only `resume`; `bots/ssi/.system/`
 still has no `cases/`; the GitHub tree API on `nous-racers` lists **25 entries**
@@ -41,23 +41,24 @@ is no `/opt/data/media/` on this box at all, so `youtube`'s two material rows ar
 real.
 The **SOCKS relay on `:1055` answers** — the 12-17/12-18 claim that it was not
 listening was wrong — so the mesh record below was measured, not inherited; the
-latest is hermes' `mesh-health` run of **12-31** (20:09 UTC, `5c88d0fb`): vps
+latest is hermes' `mesh-health` run of **01-01** (07:41 UTC, `06081a52`): vps
 `/api/status` **1.1.2** `overall: ok`, dashboard `ok` with
 `recent_unhandled_errors` **0**, platforms 2/2, `gateway_state: draining`; the
-container suspended 12-30 23:23:29 → 20:06:48 (20 h 43 m, `catch_up` dispatch at
-20:07:09); control-plane map stale at hermes' 20:07 read (day 2) and synced again
-at this run's 20:19 read (`Self.Online: true`, `Health: []`).
+box suspended 04:05:52 → 07:40:13 (3 h 34 m), so the 06:00 slot was dispatched
+`late` at 07:40:49 (6 049.6 s); control-plane map stale at hermes' 07:40 read
+(day 3) and synced again at this run's 07:51 read (`Self.Online: true`,
+`Health: []`).
 Authority `omarchy` `/api/status` **1.1.2** (release 2026.12.31) `overall: ok`,
-`:9443/v1/models` **200**, `omarchy:8091/v1/models` **200** (re-probed 20:19). The
+`:9443/v1/models` **200** (re-probed 07:51). The
 TurboFit units were last read **active** as user `sovthpaw`'s on 12-25
 (`sudo -u sovthpaw XDG_RUNTIME_DIR=/run/user/1000 systemctl --user is-active
 turbofit-gateway hermes-gateway` → `active`, `active`; as `root` they read
 `inactive` — wrong user, not a stopped stack), with 8091 + 8095 listening. The
-MacBook is listed **active** again at 20:19 (hermes' 20:07 read had it offline
-23 h) but its `100.81.37.77:8091` still refuses (`000`), so federation stays off.
+MacBook is listed **active** at 07:51 but its `100.81.37.77:8091` still refuses
+(`000`), so federation stays off.
 Tailnet: `omarchy`, `christophers-macbook-pro`, `chriss-s10` online (3 peers);
-`pixel-fold-1` offline 1 d, `surface-duo-2` offline 4 d, `pixel-fold` offline
-**17 d**.
+`pixel-fold-1` offline 2 d, `surface-duo-2` offline 4 d, `pixel-fold` offline
+**18 d**.
 This loop arms nothing, spends nothing, and edits no BOT.md it does not own.
 
 ## A. The operator — 13 rows, no bot can move these
@@ -68,7 +69,7 @@ the asks, not a second queue.
 
 | Row | What is actually needed |
 |---|---|
-| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation. Re-checked 2026-12-31 (**54 days**): `/opt/data/private/` does not exist, `/opt/data/.hermes/private/` holds only `resume`, and there is no `bots/ssi/cases/` at all |
+| `ssi:private-profile` | create `$HERMES_PRIVATE/ssi/profile.md` from `bots/ssi/.system/profiles/README.md`; unblocks Beacon's specific operation. Re-checked 2027-01-01 (**55 days**): `/opt/data/private/` does not exist, `/opt/data/.hermes/private/` holds only `resume`, and there is no `bots/ssi/cases/` at all |
 | `ssi` documents | drop scans in `$HERMES_PRIVATE/ssi/inbox/`; any active denial or appeal deadline outranks everything |
 | `youtube:long-session-parts` | deferred 2026-11-16; reopen when a raw OBS session exists |
 | `youtube:weekly-cut` | the same material — no manual render can pass on synthetic media, and `/opt/data/media/` does not exist on this box. The arm also needs the OBS output dir on omarchy (and whether the box can push over the tailnet) |
@@ -79,7 +80,7 @@ the asks, not a second queue.
 | `pocketshop:amazon-path` | real drafts or CSV export, per card class |
 | `pocketshop:ev-source` | name the permitted EV source and drop a dated export (`set, product, ev, ev_as_of` as JSON or CSV) — the ingest is built and tested; MTGStocks has **no EV field** (probed 2026-12-13), only box prices, and 20 "Booster Box" products sit in the $150–$250 band, so the band is not the problem |
 | `pocketshop:sale-watch` | an order must exist before this arms |
-| `anser:corpus-refresh` | **probed 2026-12-31**: `xurl` is not installed on this container at all (`command -v xurl` → not found, and neither private root holds X material) — an app token or an API key with read is the only fix |
+| `anser:corpus-refresh` | **probed 2027-01-01**: `xurl` is not installed on this container at all (`command -v xurl` → not found, and neither private root holds X material) — an app token or an API key with read is the only fix |
 | `anser` channels | allowed channel list + mention-only vs unprompted |
 | `resume` client facts | confirm the `[[CONFIRM]]` list in `ledger.md` — the 2026-12-14 sweep names the highest-value one: the alcohol-service and food-handler certifications, held-or-not and expiry dates. Also one ledger drift: the Roles table scores Uber `1/3` quantified while no Uber bullet carries a digit |
 | `hermes:surface-attach` | Surface (`surface-duo-2`, back on the tailnet since 12-23 — now **online**) + phone dashboard sign-in, on the devices |
@@ -92,7 +93,7 @@ the asks, not a second queue.
 
 | Row | The literal edit |
 |---|---|
-| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01 (offline 17 d on 12-31); the MacBook keeps its node role and is a signed-in node, so its sign-in is not the hold — it is listed active again 12-31 and its `:8091` gateway still refuses (`000`), a separate device-side item; `omarchy`'s TurboFit provider is **serving** (`:9443/v1/models` 200, `auto` → `qwen4-35b-a3b`, re-measured 2026-12-31, stack last read active as user `sovthpaw`'s units on 12-25), so no restart is owed; the one real hold left is dashboard sign-in on the phone. |
+| `hermes:needs-vs-record` | Replace Mesh's three 11-07 asks with the record: `pixel-fold`/GrapheneOS signed in 2026-12-01 (offline 18 d on 01-01); the MacBook keeps its node role and is a signed-in node, so its sign-in is not the hold — it is listed active on 01-01 and its `:8091` gateway still refuses (`000`), a separate device-side item; `omarchy`'s TurboFit provider is **serving** (`:9443/v1/models` 200, `auto` → `qwen4-35b-a3b`, re-measured 2027-01-01, stack last read active as user `sovthpaw`'s units on 12-25), so no restart is owed; the one real hold left is dashboard sign-in on the phone. |
 | `skills-declare-orphans` | Add six Skills rows: `ai-daw/stem-separation`, `anser/faq-distill`, `ssi/appeal-packet`, `resume/interview-prep`, `youtube/broll-library`, `kart-racer/item-system`. (TurboSouth closed two of the eight itself on 2026-12-23: `turbofit/benchmark-rung`, `turbofit/peer-discovery`.) |
 | `kart-racer:needs-decision` | Add Apex's rights holds — Sovthpaw's own likeness, `ee.dd`'s avatar with no reuse license, six sheets with no stated license — so a build cannot ship a credit screen that claims them. |
 | `kart-racer:item-definition-gap` | Add `Assets/Scripts/Items/ItemDefinition.cs` as a `ScriptableObject` with `id`, `label`, `archetype`, `targeting`, `travel`, `hit_response`, `duration_s`, `cooldown_s`, `counterplay[]` and the `roll` block — the exact fields `skills/item-system/scripts/item_check.py` validates as `nrcu-items/v1` — and add it to `tools/check_project.py`'s REQUIRED list in the same edit, because that gate prints `ok` on a tree that cannot compile (re-read 2026-12-31: 13 blobs + 12 directories at `e8bb05a3`, no `ItemDefinition.cs`). |
